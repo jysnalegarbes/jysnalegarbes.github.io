@@ -1,0 +1,1 @@
+import{t as e}from"./ip-layouts.Xpw2qOLh.js";var t=document.querySelector(`[data-ip]`);t&&e(t);
