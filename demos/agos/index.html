@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agos Plumbing &amp; Fire Co. | Plumbing and fire protection by one crew (website demo)</title>
+  <meta name="description" content="Website concept for Agos Plumbing & Fire Co., a fictional contractor that designs, installs, tests and maintains plumbing and fire protection systems. Built as a live demo by Jayson Alegarbes.">
+  <!-- A portfolio demo with a fictional brand: keep it out of search results -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0A2E2D">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cpath d=%27M32 3.5C32 3.5 11 27.6 11 41.5a21 21 0 0 0 42 0C53 27.6 32 3.5 32 3.5Z%27 fill=%27%230F5C5A%27/%3E%3C/svg%3E">
+  <link rel="preload" href="./assets/fonts/mulish.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./vendor/lenis.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="preload" as="image" href="./assets/img/hero.webp" fetchpriority="high">
+  <script>
+    document.documentElement.classList.replace('no-js', 'js');
+    // never leave the page hidden if a script fails
+    setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 3500);
+  </script>
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Shared symbols: one arrow, one plus, one mark, used everywhere -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="agos-drop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2E8C86" />
+        <stop offset="1" stop-color="#0F5C5A" />
+      </linearGradient>
+      <symbol id="agos-mark" viewBox="0 0 64 64">
+        <path d="M32 3.5C32 3.5 11 27.6 11 41.5a21 21 0 0 0 42 0C53 27.6 32 3.5 32 3.5Z" fill="url(#agos-drop)" />
+        <path d="M18.5 40.5c4.4-3.3 9-3.3 13.5 0s9.1 3.3 13.5 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" />
+        <path d="M22.5 49c3.2-2.4 6.3-2.4 9.5 0s6.3 2.4 9.5 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 17 14"><path d="M1 7H16M10.3243 13L16 7L10.3243 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 14 14"><path d="M7 1v12M1 7h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="currentColor" /><path d="M7 12.4l3.3 3.3L17 8.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 4.6-3.2 8.4-8 9.8-4.8-1.4-8-5.2-8-9.8V5.5l8-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><path d="M8.4 12.2l2.5 2.5 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.5h3.4l1.6 4.2-2.1 1.4a11 11 0 0 0 5 5l1.4-2.1 4.2 1.6V17a2.5 2.5 0 0 1-2.7 2.5C9.9 19 5 14.1 4.5 6.2A2.5 2.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.7 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.3 6.5 11 6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.8" /></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></symbol>
+      <symbol id="i-close" viewBox="0 0 14 14"><path d="M2 2l10 10M12 2L2 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+    </defs>
+  </svg>
+
+  <!-- Loader: the drop fills with water while the hero picture loads -->
+  <div class="loader" data-loader aria-hidden="true">
+    <div class="loader__drop">
+      <svg viewBox="0 0 64 64" width="84" height="84"><path d="M32 3.5C32 3.5 11 27.6 11 41.5a21 21 0 0 0 42 0C53 27.6 32 3.5 32 3.5Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2" /></svg>
+      <span class="loader__fill" data-loader-fill></span>
+    </div>
+    <p class="loader__count"><span data-loader-count>0</span>%</p>
+  </div>
+
+  <header class="header" data-header>
+    <div class="header__bar">
+      <a class="logo" href="#top" aria-label="Agos Plumbing &amp; Fire Co., back to top">
+        <svg class="logo__mark" aria-hidden="true"><use href="#agos-mark" /></svg>
+        <span class="logo__text"><span class="logo__name">AGOS</span><span class="logo__tag">Plumbing &amp; Fire · Est. 1968</span></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <ul>
+          <li><a href="#top" data-spy="top" class="is-active">Home</a></li>
+          <li><a href="#about" data-spy="about">About</a></li>
+          <li><a href="#services" data-spy="services">Services</a></li>
+          <li><a href="#compliance" data-spy="compliance">Compliance</a></li>
+          <li><a href="#contact" data-spy="contact">Contact</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--copper header__cta" href="#contact" data-magnetic><span class="btn__label">Request a quote</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" data-burger><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
+    <ul>
+      <li><a href="#top">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#compliance">Compliance</a></li>
+      <li><a href="#faq">Questions</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="btn btn--copper" href="#contact"><span class="btn__label">Request a quote</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+  </div>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <h1 class="hero__title" data-hero-title>Water on tap.<br> <span class="accent">Fire under control.</span></h1>
+      <p class="hero__sub" data-hero-sub>Plumbing and fire protection, designed, installed and tested by one crew.</p>
+      <div class="hero__ctas" data-hero-ctas>
+        <a class="btn btn--copper" href="#services" data-magnetic><span class="btn__label">Our services</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+        <a class="btn btn--ghost" href="#contact" data-magnetic><span class="btn__label">Request a quote</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+      </div>
+      <div class="hero__media" data-hero-media>
+        <img class="hero__img" src="./assets/img/hero.webp" alt="Two technicians in a new basement service corridor, one fitting a clamp to red sprinkler pipe overhead while the other reads the drawing on a tablet" width="2130" height="915" fetchpriority="high" data-hero-img>
+        <canvas class="hero__gl" data-hero-gl aria-hidden="true"></canvas>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="about__visual" data-about-visual>
+        <figure class="about__main" data-parallax="-30">
+          <img src="./assets/img/about-main.webp" alt="A site supervisor with a white hard hat under her arm, looking along a row of newly installed red sprinkler risers" width="720" height="908" loading="lazy">
+        </figure>
+        <figure class="about__detail" data-parallax="40">
+          <img src="./assets/img/about-detail.webp" alt="A gloved hand easing a brass test valve beside a pressure gauge on a red pipe" width="440" height="440" loading="lazy">
+        </figure>
+        <p class="about__badge" data-parallax="-12"><svg aria-hidden="true"><use href="#i-shield" /></svg><span><b data-count="55">55</b>+ years<br>in the trade</span></p>
+        <p class="about__cap">Est. 1968 · Philippines</p>
+      </div>
+      <div class="about__body">
+        <p class="eyebrow" data-rise>About Agos</p>
+        <h2 class="h2" id="about-title" data-split>Plumbing and fire protection, built by one crew.</h2>
+        <p class="lead" data-rise>Since 1968 Agos has designed, installed and maintained plumbing-sanitary and fire protection systems for residential towers, offices and industrial sites. One team means one schedule, one set of drawings and one name to call.</p>
+        <ul class="ticks" data-rise-group>
+          <li><svg aria-hidden="true"><use href="#i-check" /></svg>Water supply, drainage and sanitary works</li>
+          <li><svg aria-hidden="true"><use href="#i-check" /></svg>Sprinklers, standpipes, alarms and pump rooms</li>
+        </ul>
+        <div class="about__facts" data-rise>
+          <p class="fact"><svg aria-hidden="true"><use href="#i-shield" /></svg><span><b>Licensed supervision</b>A licensed master plumber on every plumbing site.</span></p>
+          <p class="fact"><svg aria-hidden="true"><use href="#i-phone" /></svg><span><b>24/7 emergency line</b>Leaks and impaired fire systems, day or night.</span></p>
+        </div>
+        <div class="about__foot" data-rise>
+          <a class="btn btn--copper" href="#services" data-magnetic><span class="btn__label">See what we install</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+          <p class="sign"><span class="sign__script" aria-hidden="true">Ramon Alcaraz</span><span class="sign__who"><strong>Ramon D. Alcaraz</strong>Founder</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How a job runs -->
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="process__inner">
+        <header class="sechead">
+          <div>
+            <p class="eyebrow" data-rise>How a job runs</p>
+            <h2 class="h2" id="process-title" data-split>From the first site walk to the final test record</h2>
+          </div>
+          <p class="lead" data-rise>Plumbing and fire systems share the same ceilings and risers. We plan them together, build them in sequence and prove every line before it is covered.</p>
+        </header>
+        <div class="steps" data-steps>
+          <article class="step is-open" data-step>
+            <img src="./assets/img/step-survey.webp" alt="A technician measuring a pipe route in an open ceiling corridor with a laser measure" width="610" height="756" loading="lazy">
+            <span class="step__no" aria-hidden="true">01</span>
+            <div class="step__text">
+              <h3><button class="step__btn" type="button" aria-expanded="true">Survey and design</button></h3>
+              <p>We walk the site, read your drawings and propose a coordinated plumbing and fire layout before any pipe is ordered.</p>
+            </div>
+          </article>
+          <article class="step" data-step>
+            <img src="./assets/img/step-install.webp" alt="Two installers lifting a section of red steel pipe onto a hanger in an open ceiling void" width="610" height="756" loading="lazy">
+            <span class="step__no" aria-hidden="true">02</span>
+            <div class="step__text">
+              <h3><button class="step__btn" type="button" aria-expanded="false">Install and test</button></h3>
+              <p>Crews install in sequence with the other trades, and every line is pressure-tested before it is covered.</p>
+            </div>
+          </article>
+          <article class="step" data-step>
+            <img src="./assets/img/step-commission.webp" alt="A technician writing gauge readings on a clipboard in front of two booster pumps" width="610" height="756" loading="lazy">
+            <span class="step__no" aria-hidden="true">03</span>
+            <div class="step__text">
+              <h3><button class="step__btn" type="button" aria-expanded="false">Commission and maintain</button></h3>
+              <p>We commission the systems, hand over as-built drawings and test records, then keep them inspected under a service plan.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="services" id="services" aria-labelledby="services-title">
+      <div class="services__intro">
+        <p class="eyebrow eyebrow--dot" data-rise>Our core services</p>
+        <h2 class="h2" id="services-title" data-split>End-to-end plumbing and building solutions you can trust</h2>
+        <p class="body" data-rise>We specialise in plumbing-sanitary and fire protection systems, designed, installed and maintained with precision to meet safety standards and project demands.</p>
+        <div class="services__nav" data-rise>
+          <button class="round-btn round-btn--prev" type="button" aria-label="Previous service" data-car-prev><svg aria-hidden="true"><use href="#i-arrow" /></svg></button>
+          <button class="round-btn" type="button" aria-label="Next service" data-car-next><svg aria-hidden="true"><use href="#i-arrow" /></svg></button>
+          <span class="services__bar" aria-hidden="true"><i data-car-progress></i></span>
+        </div>
+      </div>
+      <div class="car" data-car tabindex="0" role="region" aria-label="Services, scroll sideways">
+        <ul class="car__track" data-car-track>
+          <li class="svc" data-svc>
+            <h3>Sanitary plumbing systems</h3>
+            <p>Water supply, drainage, vent and waste systems for residential, commercial and industrial buildings.</p>
+            <div class="svc__img"><img src="./assets/img/svc-plumbing.webp" alt="A tidy vertical bundle of white drain stacks and copper risers in a concrete service shaft" width="605" height="398" loading="lazy" draggable="false"></div>
+            <button class="link-arrow" type="button" data-sheet="plumbing"><span>See what is included</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+          </li>
+          <li class="svc" data-svc>
+            <h3>Fire sprinklers and standpipes</h3>
+            <p>Wet and dry pipe sprinklers, standpipes and hose cabinets, pressure-tested before the ceiling closes.</p>
+            <div class="svc__img"><img src="./assets/img/svc-sprinklers.webp" alt="Low-angle view of a red sprinkler main and evenly spaced sprinkler heads along a basement ceiling" width="605" height="398" loading="lazy" draggable="false"></div>
+            <button class="link-arrow" type="button" data-sheet="sprinklers"><span>See what is included</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+          </li>
+          <li class="svc" data-svc>
+            <h3>Fire alarm and detection</h3>
+            <p>Detection, alarm panels and notification devices, commissioned and documented for inspection.</p>
+            <div class="svc__img"><img src="./assets/img/svc-alarm.webp" alt="A technician holding a test pole up to a ceiling smoke detector in a corridor" width="605" height="398" loading="lazy" draggable="false"></div>
+            <button class="link-arrow" type="button" data-sheet="alarm"><span>See what is included</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+          </li>
+          <li class="svc" data-svc>
+            <h3>Pumps and water supply</h3>
+            <p>Booster, fire and transfer pump rooms with tanks and controls, set up and kept running under service plans.</p>
+            <div class="svc__img"><img src="./assets/img/svc-pumps.webp" alt="Twin stainless steel booster pumps and a copper manifold in a rooftop pump room" width="605" height="398" loading="lazy" draggable="false"></div>
+            <button class="link-arrow" type="button" data-sheet="pumps"><span>See what is included</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+          </li>
+        </ul>
+      </div>
+      <p class="car__cursor" data-car-cursor aria-hidden="true">Drag</p>
+    </section>
+
+    <!-- Sample projects (dark band) -->
+    <section class="band" id="projects" aria-labelledby="band-title">
+      <canvas class="band__dots" data-dots aria-hidden="true"></canvas>
+      <div class="band__inner">
+        <header class="band__head">
+          <div>
+            <p class="eyebrow eyebrow--light" data-rise>Project notes</p>
+            <h2 class="h2 h2--light" id="band-title" data-split>Three jobs, from survey to handover</h2>
+          </div>
+          <a class="btn btn--copper" href="#contact" data-magnetic><span class="btn__label">Discuss your project</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+        </header>
+        <div class="band__grid">
+          <div class="slides" data-slides aria-live="polite">
+            <article class="slide is-on" data-slide>
+              <p class="slide__text">A mid-rise residential tower where the sanitary risers and the wet-pipe sprinklers shared one shaft. We coordinated both on a single drawing, so neither trade had to move for the other.</p>
+              <p class="slide__meta"><b>Mid-rise residential tower</b>Sanitary risers · Wet-pipe sprinklers · Pump room</p>
+            </article>
+            <article class="slide" data-slide>
+              <p class="slide__text">A distribution warehouse that needed detection and sprinkler coverage over high racking. Every zone was tested and logged before the building was occupied.</p>
+              <p class="slide__meta"><b>Distribution warehouse</b>Fire alarm and detection · Sprinklers · Test records</p>
+            </article>
+            <article class="slide" data-slide>
+              <p class="slide__text">A clinic fit-out inside a working building. Water was shut off one floor at a time, out of hours, and every line was disinfected and signed off before the doors opened.</p>
+              <p class="slide__meta"><b>Clinic fit-out</b>Water supply · Drainage · Fixtures</p>
+            </article>
+          </div>
+          <div class="band__side">
+            <p class="stat"><strong>24/7</strong><span>Emergency line for leaks and impaired fire systems.</span></p>
+            <p class="stat"><strong>1 contract</strong><span>Plumbing and fire protection under one schedule and one team.</span></p>
+          </div>
+        </div>
+        <div class="band__ctrl">
+          <button class="round-btn round-btn--prev round-btn--light" type="button" aria-label="Previous project" data-slide-prev><svg aria-hidden="true"><use href="#i-arrow" /></svg></button>
+          <button class="round-btn round-btn--light" type="button" aria-label="Next project" data-slide-next><svg aria-hidden="true"><use href="#i-arrow" /></svg></button>
+          <span class="band__count"><b data-slide-no>01</b> / 03</span>
+          <p class="band__note">Sample projects written for this demo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compliance -->
+    <section class="code" id="compliance" aria-labelledby="code-title">
+      <header class="sechead sechead--top">
+        <div>
+          <p class="eyebrow eyebrow--dot" data-rise>Compliance</p>
+          <h2 class="h2" id="code-title" data-split>Built to the codes that matter</h2>
+        </div>
+        <div class="sechead__side" data-rise>
+          <p class="body">Plumbing and fire protection are regulated for good reason. We design to the code, test to the record and hand over the paperwork your inspector expects.</p>
+          <a class="btn btn--copper" href="#contact" data-magnetic><span class="btn__label">Ask about compliance</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+        </div>
+      </header>
+      <div class="mosaic" data-mosaic>
+        <figure class="tile tile--img" data-tile><img src="./assets/img/code-flow.webp" alt="A flow-test hose discharging clear water from a hydrant outlet" width="520" height="520" loading="lazy"></figure>
+        <div class="tile tile--text" data-tile><h3>Fire Code of the Philippines</h3><p>Fire systems designed, installed and tested to the Revised Fire Code.</p><strong>RA 9514</strong></div>
+        <figure class="tile tile--img" data-tile><img src="./assets/img/code-handover.webp" alt="A hand signing a handover checklist next to a tablet showing a drawing" width="520" height="520" loading="lazy"></figure>
+        <div class="tile tile--copper" data-tile><h3>Ready for BFP inspection</h3><p>As-built drawings and test records prepared for your Fire Safety Inspection Certificate.</p><strong>FSIC</strong></div>
+        <div class="tile tile--teal" data-tile><h3>The Plumbing Law</h3><p>Plumbing works carried out under a licensed master plumber.</p><strong>RA 1378</strong></div>
+        <figure class="tile tile--img" data-tile><img src="./assets/img/code-joint.webp" alt="Close-up of a grooved coupling joint on a red steel pipe with bolts tightened" width="520" height="520" loading="lazy"></figure>
+        <div class="tile tile--text" data-tile><h3>Every test, logged</h3><p>Hydrostatic and flow tests witnessed and recorded before handover.</p><strong>Test logs</strong></div>
+        <figure class="tile tile--img" data-tile><img src="./assets/img/code-building.webp" alt="A finished mid-rise residential building at blue hour with warm lit windows" width="520" height="520" loading="lazy"></figure>
+      </div>
+      <p class="code__note">Requirements vary by building and locality. We confirm them with the authority having jurisdiction at the start of every job.</p>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="faq__inner">
+        <header class="sechead">
+          <div>
+            <p class="eyebrow" data-rise>Questions</p>
+            <h2 class="h2" id="faq-title" data-split>What people ask before they hire us</h2>
+          </div>
+          <a class="btn btn--copper" href="#contact" data-magnetic><span class="btn__label">Ask us directly</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+        </header>
+        <div class="faq__grid">
+          <div class="faq__pics">
+            <figure class="fpic fpic--a" data-parallax="-18"><img src="./assets/img/faq-plan.webp" alt="A hand marking a printed floor plan with a red pen" width="400" height="400" loading="lazy"></figure>
+            <figure class="fpic fpic--b" data-parallax="26"><img src="./assets/img/faq-riser.webp" alt="A technician shining a torch up a dim riser shaft" width="450" height="600" loading="lazy"></figure>
+            <figure class="fpic fpic--c" data-parallax="-10"><img src="./assets/img/faq-van.webp" alt="The open rear of a service van with tidy drawers of fittings" width="400" height="400" loading="lazy"></figure>
+            <a class="callbox" href="tel:+630280000000"><span class="callbox__ico" aria-hidden="true"><svg><use href="#i-phone" /></svg></span><span><small>Have a question?</small><b>(02) 8000-0000</b></span></a>
+          </div>
+          <div class="acc" data-acc>
+            <div class="acc__item is-open">
+              <h3><button class="acc__btn" type="button" aria-expanded="true" aria-controls="a1" id="q1"><span>What do you need to quote a job?</span><i aria-hidden="true"><svg><use href="#i-plus" /></svg></i></button></h3>
+              <div class="acc__panel" id="a1" role="region" aria-labelledby="q1"><div><p>Your drawings if you have them, or a site walk if you don&rsquo;t. We confirm the scope, the building type and your target dates, then send a priced proposal with the systems and tests included.</p></div></div>
+            </div>
+            <div class="acc__item">
+              <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="a2" id="q2"><span>Can one contractor do both plumbing and fire protection?</span><i aria-hidden="true"><svg><use href="#i-plus" /></svg></i></button></h3>
+              <div class="acc__panel" id="a2" role="region" aria-labelledby="q2"><div><p>Yes. Running both under one contract means one drawing set and one schedule, and fewer clashes in shared risers and ceilings.</p></div></div>
+            </div>
+            <div class="acc__item">
+              <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="a3" id="q3"><span>Do you prepare the documents for fire inspection?</span><i aria-hidden="true"><svg><use href="#i-plus" /></svg></i></button></h3>
+              <div class="acc__panel" id="a3" role="region" aria-labelledby="q3"><div><p>We prepare as-built drawings and test records for the inspection. The certificate itself is issued by the authority, and we confirm its requirements with you at the start.</p></div></div>
+            </div>
+            <div class="acc__item">
+              <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="a4" id="q4"><span>Can you maintain a system you didn&rsquo;t install?</span><i aria-hidden="true"><svg><use href="#i-plus" /></svg></i></button></h3>
+              <div class="acc__panel" id="a4" role="region" aria-labelledby="q4"><div><p>Yes, after a survey. We record what is installed, flag anything that needs repair, and then agree an inspection and service plan.</p></div></div>
+            </div>
+            <div class="acc__item">
+              <h3><button class="acc__btn" type="button" aria-expanded="false" aria-controls="a5" id="q5"><span>What happens if there is a leak or an alarm fault at night?</span><i aria-hidden="true"><svg><use href="#i-plus" /></svg></i></button></h3>
+              <div class="acc__panel" id="a5" role="region" aria-labelledby="q5"><div><p>Call the emergency line. A technician is dispatched, the problem is isolated first, and a repair plan follows once the building is safe.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Field notes -->
+    <section class="notes" id="notes" aria-labelledby="notes-title">
+      <header class="sechead sechead--top">
+        <div>
+          <p class="eyebrow eyebrow--dot" data-rise>Field notes</p>
+          <h2 class="h2" id="notes-title" data-split>Practical notes from the install crew</h2>
+        </div>
+        <p class="body" data-rise>Short reads on how plumbing and fire protection systems get specified, installed and tested.</p>
+      </header>
+      <div class="notes__grid">
+        <article class="note" data-note>
+          <div class="note__img"><img src="./assets/img/note-test.webp" alt="A technician photographing a pressurised pipe run and its gauge under an open ceiling" width="600" height="488" loading="lazy"></div>
+          <p class="note__meta">3 min read</p>
+          <h3>Why we pressure-test before the ceiling closes</h3>
+          <button class="link-arrow link-arrow--dark" type="button" data-sheet="note-test"><span>Read note</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+        </article>
+        <article class="note" data-note>
+          <div class="note__img"><img src="./assets/img/note-ceiling.webp" alt="An open ceiling void with red, copper and white pipes in neat parallel runs" width="600" height="488" loading="lazy"></div>
+          <p class="note__meta">3 min read</p>
+          <h3>Plumbing and sprinklers share the ceiling, so plan them together</h3>
+          <button class="link-arrow link-arrow--dark" type="button" data-sheet="note-ceiling"><span>Read note</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+        </article>
+        <article class="note" data-note>
+          <div class="note__img"><img src="./assets/img/note-handover.webp" alt="A clean desk with closed project binders, a hard hat and a pair of gloves" width="600" height="488" loading="lazy"></div>
+          <p class="note__meta">2 min read</p>
+          <h3>What a good handover folder contains</h3>
+          <button class="link-arrow link-arrow--dark" type="button" data-sheet="note-handover"><span>Read note</span><i aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></i></button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="flogo" href="#top" aria-label="Agos Plumbing &amp; Fire Co., back to top">
+          <svg class="flogo__mark" aria-hidden="true"><use href="#agos-mark" /></svg>
+          <span class="flogo__name">AGOS</span>
+          <span class="flogo__full">Agos Plumbing &amp; Fire Co.</span>
+        </a>
+        <p class="footer__tag">Plumbing and fire protection, designed, installed and tested by one crew.</p>
+      </div>
+      <form class="news" data-news novalidate>
+        <h2>Get a quote or a service plan</h2>
+        <p>Leave your email and we will reply within one working day.</p>
+        <div class="news__field">
+          <label class="visually-hidden" for="news-email">Email address</label>
+          <input id="news-email" type="email" name="email" placeholder="you@company.com" autocomplete="email" required aria-describedby="news-msg">
+          <button class="btn btn--copper" type="submit"><span class="btn__label">Send request</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></button>
+        </div>
+        <p class="news__msg" id="news-msg" role="status" aria-live="polite" data-news-msg></p>
+      </form>
+    </div>
+    <div class="footer__cols">
+      <div class="fcol">
+        <h3>Quick links</h3>
+        <ul>
+          <li><a href="#top">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#compliance">Compliance</a></li>
+          <li><a href="#faq">Questions</a></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <h3>Services</h3>
+        <ul>
+          <li><button type="button" data-sheet="plumbing">Sanitary plumbing</button></li>
+          <li><button type="button" data-sheet="sprinklers">Sprinklers and standpipes</button></li>
+          <li><button type="button" data-sheet="alarm">Fire alarm and detection</button></li>
+          <li><button type="button" data-sheet="pumps">Pumps and water supply</button></li>
+        </ul>
+      </div>
+      <div class="fcol">
+        <h3>Offices</h3>
+        <p class="ico"><svg aria-hidden="true"><use href="#i-pin" /></svg>000 Sample Street, San Fernando, Pampanga</p>
+        <p class="ico"><svg aria-hidden="true"><use href="#i-pin" /></svg>Unit 0, Sample Building, Diliman, Quezon City</p>
+      </div>
+      <div class="fcol">
+        <h3>Reach us</h3>
+        <p class="ico"><svg aria-hidden="true"><use href="#i-phone" /></svg><a href="tel:+630280000000">(02) 8000-0000</a></p>
+        <p class="ico"><svg aria-hidden="true"><use href="#i-mail" /></svg><a href="mailto:hello@example.com">hello@example.com</a></p>
+      </div>
+    </div>
+    <p class="footer__legal">&copy; 2026 Agos Plumbing &amp; Fire Co. A fictional company: this website is a portfolio demo by Jayson Alegarbes.</p>
+  </footer>
+
+  <!-- One reading sheet for service details and field notes -->
+  <dialog class="sheet" data-dialog aria-labelledby="sheet-title">
+    <div class="sheet__panel">
+      <button class="sheet__close round-btn" type="button" aria-label="Close" data-sheet-close><svg aria-hidden="true"><use href="#i-close" /></svg></button>
+      <p class="eyebrow" data-sheet-kicker></p>
+      <h2 class="sheet__title" id="sheet-title" data-sheet-title></h2>
+      <div class="sheet__body" data-sheet-body></div>
+      <a class="btn btn--copper" href="#contact" data-sheet-cta><span class="btn__label">Request a quote</span><span class="btn__arrow" aria-hidden="true"><svg><use href="#i-arrow" /></svg><svg><use href="#i-arrow" /></svg></span></a>
+    </div>
+  </dialog>
+
+  <noscript><style>html.js body{opacity:1}.loader{display:none}</style></noscript>
+
+  <script src="./vendor/gsap.min.js" defer></script>
+  <script src="./vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./vendor/SplitText.min.js" defer></script>
+  <script src="./vendor/lenis.min.js" defer></script>
+  <script src="./js/flow-gl.js" defer></script>
+  <script src="./js/dots.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</body>
+</html>
