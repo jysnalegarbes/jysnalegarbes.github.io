@@ -1,0 +1,73 @@
+---
+/*
+  Template library (hidden like the rest of /lab/: not in the nav, noindex).
+  Website heroes made for channel reels, kept as future digital products.
+  Each one is a page in public/lab/templates/ (fictional brand,
+  own effect code, ChatGPT photo). ?before shows it with the effect off.
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/tools.css';
+import { templates } from '../../data/lab-templates';
+
+---
+
+<BaseLayout title="Template library — Jayson Alegarbes" description="Website hero templates." noindex>
+  <section class="tool tl">
+    <header class="tool__intro">
+      <p class="tool__crumb"><a href="/lab/">Lab</a> <span aria-hidden="true">/</span> Template library</p>
+      <h1 class="tool__title"><span class="serif-italic">template</span> LIBRARY</h1>
+      <div class="tool__text"><p>Website heroes made for the reels. Every brand is made up.</p></div>
+    </header>
+
+    <ul class="tl__list">
+      {templates.map((t) => (
+        <li class="tl__item" data-item data-src={`/lab/templates/${t.slug}.html`} data-width={t.tall ? 1000 : 1920}>
+          <div class:list={['tl__stage', { 'tl__stage--tall': t.tall }]}><iframe src={`/lab/templates/${t.slug}.html`} title={`${t.name} hero`} loading="lazy" scrolling="no"></iframe></div>
+          <div class="tl__meta">
+            <h2>{t.name} <span>{t.kind}</span></h2>
+            <p>{t.effect}</p>
+            <div class="tl__actions">
+              {!t.still && <button type="button" data-toggle aria-pressed="false">Effect off</button>}
+              <button type="button" data-replay>Replay</button>
+              <a href={`/lab/templates/${t.slug}.html`} target="_blank" rel="noopener">Open full screen</a>
+              {t.prompt && <button type="button" data-copy={t.prompt}>Copy image prompt</button>}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-item]').forEach((item) => {
+    const frame = item.querySelector('iframe')!;
+    const stage = frame.parentElement!;
+    new ResizeObserver(() => { frame.style.transform = `scale(${stage.clientWidth / Number(item.dataset.width)})`; }).observe(stage);
+    const toggle = item.querySelector<HTMLButtonElement>('[data-toggle]');
+    const show = () => { frame.src = item.dataset.src + (toggle?.getAttribute('aria-pressed') === 'true' ? '?before' : ''); };
+    toggle?.addEventListener('click', () => { toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true')); show(); });
+    item.querySelector('[data-replay]')!.addEventListener('click', show);
+    const copy = item.querySelector<HTMLButtonElement>('[data-copy]');
+    copy?.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(copy.dataset.copy!);
+      copy.textContent = 'Copied';
+      setTimeout(() => { copy.textContent = 'Copy image prompt'; }, 1500);
+    });
+  });
+</script>
+
+<style>
+  .tl__list { list-style: none; padding: 0; margin-top: 40px; display: grid; gap: 56px; }
+  .tl__stage { position: relative; aspect-ratio: 1920 / 980; overflow: hidden; border: 1px solid currentColor; }
+  .tl__stage iframe { position: absolute; inset: 0 auto auto 0; width: 1920px; height: 980px; border: 0; transform-origin: 0 0; }
+  .tl__stage--tall { aspect-ratio: 1000 / 1300; max-width: 560px; }
+  .tl__stage--tall iframe { width: 1000px; height: 1300px; }
+  .tl__meta { margin-top: 16px; display: grid; gap: 10px; }
+  .tl__meta h2 { font-size: 24px; margin: 0; }
+  .tl__meta h2 span { font-weight: 400; opacity: 0.6; }
+  .tl__meta p { margin: 0; }
+  .tl__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tl__actions > * { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 999px; padding: 8px 18px; cursor: pointer; text-decoration: none; }
+  .tl__actions [aria-pressed='true'] { text-decoration: underline; }
+</style>

@@ -1,0 +1,13 @@
+/* Shared by the three Dec 26 demo sites (all brands fictional). */
+@font-face{font-family:'Playfair';src:url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2');font-weight:400 900}
+@font-face{font-family:'Playfair';src:url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2');font-weight:400 900;font-style:italic}
+@font-face{font-family:'Mulish';src:url(fonts/mulish.woff2) format('woff2');font-weight:200 1000}
+@font-face{font-family:'ArchivoW';src:url(fonts/archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:980px;overflow:hidden;font-family:'Mulish',sans-serif}
+canvas{position:absolute;left:0;top:0}
+.nav{position:absolute;left:100px;right:100px;top:46px;display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:600}
+.nav .links{display:flex;gap:52px;opacity:.85}
+.pill{border:1.5px solid currentColor;border-radius:99px;padding:13px 28px}
+.abs{position:absolute}
+.btn{position:absolute;border-radius:99px;padding:25px 44px;font-size:22px;font-weight:800}

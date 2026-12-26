@@ -1,0 +1,2053 @@
+---
+/*
+  Lab dashboard (hidden: not in the nav, noindex). Since 2026-12-20 /lab/ is a
+  dashboard (tools, numbers, latest rounds); the option rounds that used to
+  fill this page live in the UIXnMATCH Motion library (cards) and its Site
+  rounds section, /lab/uixnmatch/rounds/.
+  Five layouts run behind ?layout=1|2|3|4|5 (with ?tweak to switch):
+  1 Overview, 2 App rail, 3 Dark bento, 4 Glass (default, after the visionOS-style
+  reference Jayson sent 2026-12-20: day/night scene, frosted tiles),
+  6 Street (a dusk photo behind the tiles; ?fx=woodcut|liquid), 5 Woodcut (2026-12-20: the Glass scene cut as a black-and-white relief print).
+*/
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CARDS } from '../../scripts/uix-library/cards';
+import LabBento from '../../components/lab/LabBento.astro';
+import { templates } from '../../data/lab-templates';
+
+const rounds = (await getCollection('lab')).map((entry) => {
+  const dir = (entry.filePath ?? '').replace(/\\/g, '/').replace(/^lab\//, '').replace(/\/round\.md$/, '');
+  return { ...entry.data, dir };
+});
+const options = rounds.flatMap((r) => r.options);
+const chosen = options.filter((o) => o.status === 'chosen').length;
+const review = options.filter((o) => o.status === 'review').length;
+
+const recent = [...rounds].sort((a, b) => +b.date - +a.date || b.order - a.order).slice(0, 6);
+const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+const cardCount = CARDS.length;
+const tools = [
+  { href: '/lab/uixnmatch/', name: 'Motion library', note: 'UIXnMATCH cards: copy the prompt or the code', tag: 'Library', stat: `${cardCount} cards`, key: 'M' },
+  { href: '/lab/uixnmatch/rounds/', name: 'Site rounds', note: 'Every option explored while building: chosen and not', tag: 'Library', stat: `${rounds.length} rounds`, key: 'S' },
+  { href: '/lab/templates/', name: 'Template library', note: 'Website heroes made for the reels', tag: 'Library', stat: `${templates.length} templates`, key: 'T' },
+  { href: '/lab/capture/', name: 'Reel Capture', note: "Record a site's motion to video", tag: 'Tool', stat: 'GitHub Actions', key: 'R' },
+  { href: '/lab/analytics/', name: 'Analytics', note: 'Who visits the site', tag: 'Tool', stat: 'Cloudflare', key: 'A' },
+  { href: '/lab/one-page/', name: 'One page', note: 'The whole site on one scroll', tag: 'Parked', stat: 'Prototype', key: '1' },
+];
+// Free browser tools (was the /tools/ index): all on the dashboard now, no tabs.
+// A digital product (UIXnMATCH) gets the big special tile; the free tools stay plain.
+const freeTools = [
+  { href: '/tools/pdf/', name: 'PDF Studio', verb: 'Edit, merge and sign PDFs', input: 'PDF' },
+  { href: '/tools/pdf-compress/', name: 'PDF Compressor', verb: 'Shrink a PDF to send it', input: 'PDF' },
+  { href: '/tools/image/', name: 'Image Converter', verb: 'Change an image’s format or size', input: 'Image' },
+  { href: '/tools/background/', name: 'Background Remover', verb: 'Cut the subject out of a photo', input: 'Image' },
+  { href: '/tools/upscale/', name: 'Image Upscaler', verb: 'Enlarge a small image with AI', input: 'Image' },
+  { href: '/tools/mockup/', name: 'Mockup Generator', verb: 'Put a design on a screen or in print', input: 'Image' },
+  { href: '/tools/layers/', name: 'Image to Layers', verb: 'Split a flat graphic into editable layers', input: 'Image' },
+  { href: '/lab/capture/', name: 'Reel Capture', verb: 'Record a site’s motion to MP4 (private)', input: 'URL' },
+];
+const roundHref = (r: { project: string; page: string }) =>
+  `/lab/uixnmatch/rounds/#${r.project.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${r.page.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+// Glass scene: layered planes at different depths (see the `gl-layer` CSS)
+const SCENE_PATHS = {
+  far: 'M0 300L120 215L210 270L330 170L450 262L560 205L700 285L820 190L960 272L1090 200L1220 280L1340 215L1440 270V400H0Z',
+  back: 'M0 250C240 175 520 215 760 240S1200 170 1440 220V400H0Z',
+  front: 'M0 320C300 255 600 290 900 312S1300 270 1440 300V400H0Z',
+};
+const SCENE_FILLS = {
+  day: { far: ['#a9cbe0', '#8fb7cf'], back: ['#8cc261', '#5f9a3f'], front: ['#5fa23a', '#2f6f22'] },
+  night: { far: ['#1b2f5e', '#142349'], back: ['#1c3a2b', '#0f241a'], front: ['#12291d', '#08140e'] },
+} as const;
+const pine = (x: number, h: number) =>
+  `M${x} ${400 - h}L${x + h * 0.28} ${400 - h * 0.62}H${x + h * 0.14}L${x + h * 0.36} ${400 - h * 0.3}H${x + h * 0.2}L${x + h * 0.44} 400H${x - h * 0.44}L${x - h * 0.2} ${400 - h * 0.3}H${x - h * 0.36}L${x - h * 0.14} ${400 - h * 0.62}H${x - h * 0.28}Z`;
+const PINES_L = [pine(70, 330), pine(190, 250), pine(-10, 290), pine(300, 170)].join('');
+const PINES_R = [pine(1370, 340), pine(1250, 240), pine(1450, 290), pine(1140, 160)].join('');
+
+// Woodcut scene (layout 5): the same depth planes, cut as a black-and-white relief print.
+// Cream mountains with a hatched shadow side, stacked wave-line hills, black pines with gouge ticks.
+const WC_RIDGE: [number, number][] = [[0, 300], [120, 215], [210, 270], [330, 170], [450, 262], [560, 205], [700, 285], [820, 190], [960, 272], [1090, 200], [1220, 280], [1340, 215], [1440, 270]];
+const WC_FACETS = WC_RIDGE.flatMap((p, i) =>
+  i % 2 === 1 && WC_RIDGE[i + 1]
+    ? [`M${p[0]} ${p[1]}L${WC_RIDGE[i + 1][0]} ${WC_RIDGE[i + 1][1]}V400H${p[0]}Z`]
+    : [],
+).join('');
+const WC_WAVES = Array.from({ length: 9 }, (_, j) => {
+  const y0 = 120 + j * 30;
+  const amp = 12 + j * 1.6;
+  const f = 2 + (j % 3);
+  let d = `M-20 ${y0}`;
+  for (let x = 0; x <= 1460; x += 40) d += `L${x} ${(y0 + Math.sin((x / 1440) * Math.PI * f + j * 1.3) * amp).toFixed(1)}`;
+  return `${d}V400H-20Z`;
+});
+const wcCloud = (w: number) => `M0 8q30-14 60 0t60 0t60 0t${w - 180} 0M30 26q30-14 60 0t60 0t60 0t${w - 270} 0M10 44q30-14 60 0t60 0t${w - 190} 0`;
+
+// Stars for the night scene (seeded so the build is stable)
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const stars = Array.from({ length: 110 }, () => ({
+  x: +(rnd() * 100).toFixed(2),
+  y: +(rnd() * 70).toFixed(2),
+  s: +(1 + rnd() * 1.8).toFixed(1),
+  d: +(2 + rnd() * 4).toFixed(1),
+  o: +(rnd() * 5).toFixed(1),
+}));
+---
+
+<BaseLayout title="The Vault — Jayson Alegarbes" description="Effects, prompts, templates and tools from everything I build." noindex>
+  <script is:inline>
+    // Layout option (?layout=1|2|3|4|5), set before paint; 4 = Glass is the default.
+    // Glass also has a day/night scene, remembered in this browser.
+    (function () {
+      var l = new URLSearchParams(location.search).get('layout');
+      document.documentElement.setAttribute('data-dash', l === '1' || l === '2' || l === '3' || l === '5' || l === '6' ? l : '4');
+      var t = null;
+      try { t = localStorage.getItem('lab-scene'); } catch (e) {}
+      if (t !== 'day' && t !== 'night') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+      if (l === '6') t = 'night'; // the street photo is a dusk scene
+      document.documentElement.setAttribute('data-scene', t);
+      // Default: the Vault (LabBento). ?look= picks a look, else the visitor's saved
+      // one, else Cutting mat. The old dashboard only shows with ?layout=.
+      if (!l) {
+        var p = new URLSearchParams(location.search);
+        var d = { gallery: '1', night: '2', mat: '3', blocks: '4', folders: '5' }[p.get('look')] || p.get('demo');
+        try { if (!d) d = localStorage.getItem('lab-look'); } catch (e) {}
+        if (!/^[1-5]$/.test(d || '')) d = '3';
+        document.documentElement.setAttribute('data-demo', d);
+        document.documentElement.setAttribute('data-dash', '0');
+      }
+      var fx = new URLSearchParams(location.search).get('fx');
+      document.documentElement.setAttribute('data-fx', fx === 'liquid' ? 'liquid' : 'woodcut');
+    })();
+  </script>
+
+  <section class="ld" data-ld>
+    <aside class="ld-rail" aria-label="Lab sections">
+      <p class="ld-rail__brand"><span class="serif-italic">lab</span></p>
+      <nav>
+        <a href="/lab/" aria-current="page">Dashboard</a>
+        {tools.map((t) => <a href={t.href}>{t.name}</a>)}
+      </nav>
+    </aside>
+
+    <div class="ld-main">
+      <header class="ld-head">
+        <h1 class="ld-title"><span class="serif-italic">lab</span> DASHBOARD</h1>
+        <p class="ld-sub">Tools, motion and numbers behind jaysonalegarbes.com.</p>
+      </header>
+
+      <div class="ld-kpis">
+        <article class="ld-card ld-kpi ld-kpi--visits" data-visits-card>
+          <p class="ld-label">Visits · 7 days</p>
+          <p class="ld-big" data-visits>—</p>
+          <p class="ld-hint" data-visits-hint>Live on your dev server</p>
+        </article>
+        <article class="ld-card ld-kpi">
+          <p class="ld-label">Rounds</p>
+          <p class="ld-big">{rounds.length}</p>
+          <p class="ld-hint">option rounds archived</p>
+        </article>
+        <article class="ld-card ld-kpi">
+          <p class="ld-label">Options</p>
+          <p class="ld-big">{options.length}</p>
+          <p class="ld-hint">{chosen} chosen{review ? ` · ${review} on review` : ''}</p>
+        </article>
+        <article class="ld-card ld-kpi">
+          <p class="ld-label">Tools</p>
+          <p class="ld-big">{tools.length}</p>
+          <p class="ld-hint">libraries and utilities</p>
+        </article>
+      </div>
+
+      <section class="ld-tools" aria-label="Tools and libraries">
+        <h2 class="ld-h2">Tools &amp; libraries</h2>
+        <ul class="ld-tiles">
+          {tools.map((t, i) => (
+            <li>
+              <a class="ld-card ld-tile" href={t.href} data-tag={t.tag}>
+                <span class="ld-tile__top">
+                  <span class="ld-tile__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="ld-pill" data-tag={t.tag}>{t.tag}</span>
+                </span>
+                <span class="ld-tile__name">{t.name}</span>
+                <span class="ld-tile__note">{t.note}</span>
+                <span class="ld-tile__stat">{t.stat} <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="ld-card ld-chart" aria-label="Visits per day">
+        <h2 class="ld-h2">Visits per day</h2>
+        <svg viewBox="0 0 400 120" preserveAspectRatio="none" role="img" aria-label="Visits per day, last 7 days" data-spark></svg>
+        <p class="ld-hint" data-spark-hint>The chart fills in on your dev server once the Cloudflare token is set.</p>
+      </section>
+
+      <section class="ld-card ld-recent" aria-label="Latest rounds">
+        <div class="ld-recent__head">
+          <h2 class="ld-h2">Latest rounds</h2>
+          <a class="ld-link" href="/lab/uixnmatch/rounds/">All site rounds →</a>
+        </div>
+        <ul class="ld-list">
+          {recent.map((r) => (
+            <li>
+              <a href={roundHref(r)}>
+                <span class="ld-list__main">
+                  <span class="ld-list__title">{r.title}</span>
+                  <span class="ld-list__meta">{r.project} · {r.page}</span>
+                </span>
+                <span class="ld-list__date">{date(r.date)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </section>
+
+  <div class="gl" data-glass data-view="all">
+    <div class="st-scene" aria-hidden="true"><canvas data-street></canvas></div>
+    <div class="gl-scene" aria-hidden="true" data-scene-3d>
+      <div class="gl-stage">
+        <svg class="wc-defs" width="0" height="0" aria-hidden="true">
+          <defs>
+            <filter id="wc-rough" x="-2%" y="-2%" width="104%" height="104%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" data-boil />
+              <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <pattern id="wc-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+              <rect width="9" height="9" class="wc-p" />
+              <rect width="9" height="2.6" class="wc-i" />
+            </pattern>
+            <pattern id="wc-cut" width="16" height="26" patternUnits="userSpaceOnUse">
+              <rect width="16" height="26" class="wc-i" />
+              <path d="M4 3V16M12 12V24" class="wc-s" stroke-width="2.4" stroke-linecap="round" fill="none" />
+            </pattern>
+          </defs>
+        </svg>
+
+        <div class="gl-layer wc-layer wc-layer--sky" style="--z:-1100"><div class="wc-sky"></div></div>
+        <div class="gl-layer wc-layer wc-layer--orb" style="--z:-950">
+          <div class="wc-sunwrap">
+            <div class="wc-rays"></div>
+            <div class="wc-rays wc-rays--thin"></div>
+            <div class="wc-sun"></div>
+          </div>
+        </div>
+        <div class="gl-layer wc-layer wc-layer--clouds" style="--z:-720">
+          {[wcCloud(360), wcCloud(300), wcCloud(420)].map((d, i) => (
+            <svg class={`wc-cloud wc-cloud--${i + 1}`} viewBox="0 0 360 60" aria-hidden="true">
+              <path d={d} class="wc-s" fill="none" stroke-width="3.6" stroke-linecap="round" />
+            </svg>
+          ))}
+        </div>
+        <div class="gl-layer wc-layer gl-layer--ground gl-layer--far" style="--z:-520">
+          <svg class="wc-svg" viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <path d={`M0 400V300${WC_RIDGE.slice(1).map((p) => `L${p[0]} ${p[1]}`).join('')}V400Z`} class="wc-p wc-s" stroke-width="4" stroke-linejoin="round" />
+            <path d={WC_FACETS} fill="url(#wc-hatch)" />
+            <path d={`M0 300${WC_RIDGE.slice(1).map((p) => `L${p[0]} ${p[1]}`).join('')}`} class="wc-s" fill="none" stroke-width="4" stroke-linejoin="round" />
+          </svg>
+          <div class="wc-fill wc-fill--p"></div>
+        </div>
+        <div class="gl-layer wc-layer gl-layer--ground gl-layer--back" style="--z:-330">
+          <svg class="wc-svg" viewBox="0 0 1440 400" preserveAspectRatio="none">
+            {WC_WAVES.map((d) => <path d={d} class="wc-p wc-s" stroke-width="3.6" stroke-linejoin="round" />)}
+          </svg>
+          <div class="wc-fill wc-fill--p"></div>
+        </div>
+        <div class="gl-layer wc-layer gl-layer--ground gl-layer--front" style="--z:-150">
+          <svg class="wc-svg" viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <path d={SCENE_PATHS.front} fill="url(#wc-cut)" />
+            <path d={SCENE_PATHS.front.replace(/V400H0Z$/, '')} class="wc-s" fill="none" stroke-width="5" />
+          </svg>
+          <div class="wc-fill wc-fill--i"></div>
+        </div>
+        <div class="gl-layer wc-layer gl-layer--pines" style="--z:60">
+          <svg class="wc-pines" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
+            <path d={PINES_L} fill="url(#wc-cut)" class="wc-s" stroke-width="3" stroke-linejoin="round" />
+            <path d={PINES_R} fill="url(#wc-cut)" class="wc-s" stroke-width="3" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="gl-layer gl-layer--sky" style="--z:-1100">
+          <div class="gl-sky gl-sky--day"></div>
+          <div class="gl-sky gl-sky--night">
+            {stars.map((st) => <i style={`left:${st.x}%;top:${st.y}%;width:${st.s}px;height:${st.s}px;--d:${st.d}s;--o:${st.o}s`} />)}
+          </div>
+        </div>
+        <div class="gl-layer gl-layer--orb" style="--z:-950">
+          <div class="gl-orb gl-orb--sun"></div>
+          <div class="gl-orb gl-orb--moon"></div>
+        </div>
+        <div class="gl-layer gl-layer--clouds" style="--z:-720">
+          <div class="gl-cloud gl-cloud--1"></div>
+          <div class="gl-cloud gl-cloud--2"></div>
+          <div class="gl-cloud gl-cloud--3"></div>
+        </div>
+        {(['far', 'back', 'front'] as const).map((k, n) => (
+          <div class={`gl-layer gl-layer--ground gl-layer--${k}`} style={`--z:${[-520, -330, -150][n]}`}>
+            {(['day', 'night'] as const).map((t) => (
+              <svg class={`gl-hills gl-hills--${t}`} viewBox="0 0 1440 400" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id={`g-${k}-${t}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color={SCENE_FILLS[t][k][0]} />
+                    <stop offset="1" stop-color={SCENE_FILLS[t][k][1]} />
+                  </linearGradient>
+                </defs>
+                <path d={SCENE_PATHS[k]} fill={`url(#g-${k}-${t})`} />
+              </svg>
+            ))}
+            {(['day', 'night'] as const).map((t) => (
+              <div class={`gl-fill gl-fill--${t}`} style={`background:${SCENE_FILLS[t][k][1]}`} />
+            ))}
+          </div>
+        ))}
+        <div class="gl-layer gl-layer--pines" style="--z:60">
+          {(['day', 'night'] as const).map((t) => (
+            <svg class={`gl-pines gl-pines--${t}`} viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
+              <path d={PINES_L} fill={t === 'day' ? '#1f5a1d' : '#050d09'} />
+              <path d={PINES_R} fill={t === 'day' ? '#1f5a1d' : '#050d09'} />
+            </svg>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="gl-body">
+      <header class="gl-bar">
+        <div class="gl-bar__l">
+          <button type="button" class="gl-switch" role="switch" aria-checked="false" aria-label="Night scene" data-scene-switch>
+            <span class="gl-switch__knob"></span>
+          </button>
+          <span class="gl-chip"><span class="serif-italic">lab</span> dashboard</span>
+        </div>
+        <a class="gl-pill" href="https://jaysonalegarbes.com/" target="_blank" rel="noopener">
+          <i class="gl-dot"></i><span>jaysonalegarbes.com</span><span aria-hidden="true">↗</span>
+        </a>
+      </header>
+
+      <div class="gl-grid">
+        <article class="gl-tile gl-lib">
+          <a class="gl-stretch" href="/lab/uixnmatch/" aria-label="Open the Motion library"></a>
+          <span class="gl-label">UIXnMATCH · Product</span>
+          <h2 class="gl-title">Motion library</h2>
+          <p class="gl-note">Every effect tested on the site, as a card you can copy as a prompt or as code.</p>
+          <span class="gl-foot">
+            <span class="gl-chips">
+              <a href="/lab/uixnmatch/">{cardCount} cards</a>
+              <a href="/lab/uixnmatch/studies/">8 full-screen studies</a>
+            </span>
+            <span class="gl-badge" aria-hidden="true">→</span>
+          </span>
+        </article>
+
+        <h2 class="gl-section">Tools <span>free, run in your browser</span></h2>
+        {freeTools.map((t, i) => (
+          <a class="gl-tile gl-tool" href={t.href}>
+            <span class="gl-tool__top"><span class="gl-label">{String(i + 1).padStart(2, '0')}</span><span class="gl-tag">{t.input}</span></span>
+            <span class="gl-title">{t.name}</span>
+            <span class="gl-note">{t.verb}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <a class="gl-stat" href="/lab/analytics/" title="Analytics: visitors in the last 7 days">
+      <i class="gl-dot"></i><span data-visits>—</span><span>visitors · 7d</span>
+    </a>
+
+    <nav class="gl-dock" aria-label="Jump to">
+      <a href="/lab/uixnmatch/" title="Motion library" aria-label="Motion library"><span>M</span></a>
+      <a href="/lab/capture/" title="Reel Capture" aria-label="Reel Capture"><span>R</span></a>
+      <a href="/lab/analytics/" title="Analytics" aria-label="Analytics"><span>A</span></a>
+    </nav>
+  </div>
+
+  <LabBento />
+</BaseLayout>
+
+<script>
+  const n = (v: number) => v.toLocaleString('en-US');
+
+  // Visits from the local analytics plugin (dev server only)
+  async function visits() {
+    const bigs = document.querySelectorAll<HTMLElement>('[data-visits]');
+    const hints = document.querySelectorAll<HTMLElement>('[data-visits-hint]');
+    const sparks = document.querySelectorAll<SVGSVGElement>('[data-spark]');
+    const sparkHint = document.querySelector<HTMLElement>('[data-spark-hint]');
+    const say = (t: string) => hints.forEach((h) => (h.textContent = t));
+    try {
+      const res = await fetch('/__analytics?days=7', { headers: { 'X-Studio': '1' } });
+      if (!res.ok || !(res.headers.get('content-type') ?? '').includes('json')) throw new Error('local');
+      const d = await res.json();
+      if (d.setup || d.error) {
+        say(d.setup ? 'Set CLOUDFLARE_API_TOKEN, restart the dev server' : d.error);
+        return;
+      }
+      bigs.forEach((b) => (b.textContent = n(d.visits)));
+      say(`${n(d.views)} page views`);
+      const max = Math.max(1, ...d.daily.map((x: { visits: number }) => x.visits));
+      const slot = 400 / Math.max(1, d.daily.length);
+      const bars = d.daily
+        .map((x: { visits: number; date: string }, i: number) => {
+          // Empty days keep a faint stub so a quiet week doesn't look broken
+          const h = x.visits ? Math.max(3, (x.visits / max) * 112) : 3;
+          return `<rect x="${i * slot + slot * 0.14}" width="${slot * 0.72}" y="${120 - h}" height="${h}" rx="2" fill="currentColor" opacity="${x.visits ? 1 : 0.25}"><title>${x.date}: ${x.visits} visits</title></rect>`;
+        })
+        .join('');
+      sparks.forEach((sp) => (sp.innerHTML = bars));
+      if (sparkHint) sparkHint.textContent = `Peak ${n(max)} visits a day · ${d.from} to ${d.to}`;
+    } catch {
+      say('Live on your dev server');
+    }
+  }
+  visits();
+
+
+  // Glass layout: day/night scene and the focus tabs
+  const root = document.documentElement;
+  const sw = document.querySelector<HTMLButtonElement>('[data-scene-switch]');
+  const syncSwitch = () => sw?.setAttribute('aria-checked', String(root.getAttribute('data-scene') === 'night'));
+  syncSwitch();
+  sw?.addEventListener('click', () => {
+    const next = root.getAttribute('data-scene') === 'night' ? 'day' : 'night';
+    root.setAttribute('data-scene', next);
+    try { localStorage.setItem('lab-scene', next); } catch {}
+    syncSwitch();
+  });
+  const glass = document.querySelector<HTMLElement>('[data-glass]');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      glass?.setAttribute('data-view', t.dataset.tab ?? 'all');
+      tabs.forEach((o) => o.setAttribute('aria-pressed', String(o === t)));
+    }),
+  );
+
+  // Glass scene: the 3D stage follows the pointer (eased), with a slow idle sway
+  // so it still breathes when the pointer is still. Not with reduced motion.
+  const stage = document.querySelector<HTMLElement>('.gl-stage');
+  if (stage && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    let last = performance.now();
+    let boil = -1;
+    const boilNodes = [...document.querySelectorAll<SVGElement>('[data-boil]')];
+    const move = (e: PointerEvent) => {
+      tx = (e.clientX / innerWidth) * 2 - 1;
+      ty = (e.clientY / innerHeight) * 2 - 1;
+    };
+    addEventListener('pointermove', move, { passive: true });
+    // Pointer leaves the window: drift back to centre
+    document.documentElement.addEventListener('pointerleave', () => { tx = 0; ty = 0; });
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); // never snap on dt = 0
+      last = now;
+      const dash = document.documentElement.getAttribute('data-dash');
+      if ((dash === '4' || dash === '5') && !document.hidden) {
+        const k = 1 - Math.exp(-dt * 4);
+        cx += (tx - cx) * k;
+        cy += (ty - cy) * k;
+        const t = now / 1000;
+        stage.style.setProperty('--mx', (cx + Math.sin(t * 0.35) * 0.12).toFixed(4));
+        stage.style.setProperty('--my', (cy + Math.cos(t * 0.27) * 0.08).toFixed(4));
+        // Woodcut: the cut lines "boil" a few times a second, like a hand-printed frame
+        if (dash === '5') {
+          const f = Math.floor(t * 6) % 8;
+          if (f !== boil) {
+            boil = f;
+            boilNodes.forEach((el) => el.setAttribute('seed', String(f + 1)));
+          }
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // Street layout: photo background with the woodcut or liquid treatment
+  if (root.getAttribute('data-dash') === '6') {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-street]');
+    const { mountStreet } = await import('../../scripts/lab-street');
+    if (canvas) mountStreet(canvas, root.getAttribute('data-fx') === 'liquid' ? 'liquid' : 'woodcut', '/lab/street.jpg', () => root.getAttribute('data-dash') === '6');
+  }
+
+  // ?tweak: switch layouts
+  if (new URLSearchParams(location.search).has('tweak') && !root.hasAttribute('data-demo')) {
+    const { mountConfigPane } = await import('../../scripts/config-pane');
+    mountConfigPane({
+      title: 'Lab dashboard layout',
+      settings: {},
+      saved: {},
+      saveUrl: null,
+      switches: [
+        {
+          param: 'layout',
+          label: 'layout',
+          options: { '4 Glass': '4', '1 Overview': '1', '2 App rail': '2', '3 Dark bento': '3', '5 Woodcut': '5', '6 Street': '6' },
+          value: document.documentElement.getAttribute('data-dash') ?? '4',
+        },
+        {
+          param: 'fx',
+          label: 'street effect',
+          options: { woodcut: 'woodcut', liquid: 'liquid' },
+          value: document.documentElement.getAttribute('data-fx') ?? 'woodcut',
+        },
+      ],
+      build: () => {},
+      onChange: () => {},
+    });
+  }
+</script>
+
+<style>
+  :global(html[data-demo]) .ld,
+  :global(html[data-demo]) .gl {
+    display: none;
+  }
+
+  .ld {
+    --line: color-mix(in srgb, var(--black) 13%, transparent);
+    --card: color-mix(in srgb, #fff 62%, transparent);
+    --soft: color-mix(in srgb, var(--black) 6%, transparent);
+    padding: calc(120 * var(--px)) var(--gutter) calc(120 * var(--px));
+    display: block;
+  }
+
+  .ld-rail {
+    display: none;
+  }
+
+  .ld-main {
+    display: flex;
+    flex-direction: column;
+    gap: calc(24 * var(--px));
+  }
+
+  .ld-title {
+    font-weight: 700;
+    font-size: calc(44 * var(--px));
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ld-sub {
+    margin-top: calc(10 * var(--px));
+    font-size: var(--fs-sm);
+    opacity: 0.65;
+  }
+
+  .ld-h2 {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .ld-label {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    opacity: 0.6;
+  }
+
+  .ld-big {
+    font-weight: 700;
+    font-size: calc(52 * var(--px));
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ld-hint {
+    font-size: var(--fs-sm);
+    opacity: 0.6;
+  }
+
+  .ld-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: calc(18 * var(--px));
+    padding: calc(22 * var(--px));
+  }
+
+  .ld-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(12 * var(--px));
+  }
+
+  .ld-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--px));
+  }
+
+  .ld-tools {
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--px));
+  }
+
+  .ld-tiles {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(12 * var(--px));
+  }
+
+  .ld-tile {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--px));
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .ld-tile:hover {
+    transform: translateY(-3px);
+    background: #fff;
+    border-color: color-mix(in srgb, var(--black) 35%, transparent);
+  }
+
+  .ld-tile:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .ld-tile__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ld-tile__num {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    opacity: 0.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ld-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid currentColor;
+    opacity: 0.6;
+  }
+
+  .ld-pill[data-tag='Library'] {
+    opacity: 1;
+    background: var(--green);
+    border-color: var(--green);
+    color: var(--black);
+  }
+
+  .ld-tile__name {
+    font-weight: 700;
+    font-size: calc(26 * var(--px));
+    line-height: 1.1;
+    margin-top: calc(8 * var(--px));
+  }
+
+  .ld-tile__note {
+    font-size: var(--fs-sm);
+    opacity: 0.7;
+    flex: 1;
+  }
+
+  .ld-tile__stat {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    margin-top: calc(10 * var(--px));
+  }
+
+  .ld-chart svg {
+    display: block;
+    width: 100%;
+    height: calc(110 * var(--px));
+    min-height: 90px;
+    margin: calc(14 * var(--px)) 0 calc(10 * var(--px));
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ld-recent__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: calc(16 * var(--px));
+  }
+
+  .ld-link {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    color: inherit;
+  }
+
+  .ld-list {
+    list-style: none;
+    padding: 0;
+    margin: calc(8 * var(--px)) 0 0;
+  }
+
+  .ld-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: calc(16 * var(--px));
+    padding: calc(13 * var(--px)) 0;
+    border-bottom: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--fs-sm);
+  }
+
+  .ld-list li:last-child a {
+    border-bottom: 0;
+  }
+
+  .ld-list a:hover .ld-list__title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ld-list__main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ld-list__title {
+    font-weight: 700;
+  }
+
+  .ld-list__meta,
+  .ld-list__date {
+    opacity: 0.6;
+  }
+
+  .ld-list__date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 1024px) {
+    .ld {
+      padding-top: calc(150 * var(--px));
+    }
+
+    .ld-title {
+      font-size: calc(110 * var(--px));
+    }
+
+    .ld-big {
+      font-size: calc(72 * var(--px));
+    }
+
+    .ld-card {
+      padding: calc(30 * var(--px));
+      border-radius: calc(24 * var(--px));
+    }
+
+    .ld-main {
+      gap: calc(32 * var(--px));
+    }
+
+    .ld-kpis {
+      grid-template-columns: repeat(4, 1fr);
+      gap: calc(20 * var(--px));
+    }
+
+    .ld-tiles {
+      grid-template-columns: repeat(3, 1fr);
+      gap: calc(20 * var(--px));
+    }
+
+    .ld-tile__name {
+      font-size: calc(40 * var(--px));
+    }
+
+    .ld-list a {
+      padding: calc(18 * var(--px)) 0;
+    }
+
+    /* The chart and the latest rounds share a row */
+    .ld-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'head head'
+        'kpis kpis'
+        'tools tools'
+        'chart recent';
+      align-items: start;
+    }
+    .ld-head { grid-area: head; }
+    .ld-kpis { grid-area: kpis; }
+    .ld-tools { grid-area: tools; }
+    .ld-chart { grid-area: chart; }
+    .ld-recent { grid-area: recent; }
+    .ld-main { column-gap: calc(20 * var(--px)); }
+  }
+
+  /* ---------- 2 · App rail: fixed left rail, main as a compact app ---------- */
+
+  @media (min-width: 1024px) {
+    :global(html[data-dash='2']) .ld {
+      display: grid;
+      grid-template-columns: calc(280 * var(--px)) 1fr;
+      gap: calc(48 * var(--px));
+      align-items: start;
+    }
+
+    :global(html[data-dash='2']) .ld-rail {
+      display: block;
+      position: sticky;
+      top: calc(150 * var(--px));
+    }
+
+    :global(html[data-dash='2']) .ld-rail__brand {
+      font-size: calc(56 * var(--px));
+      line-height: 1;
+      margin-bottom: calc(28 * var(--px));
+    }
+
+    :global(html[data-dash='2']) .ld-rail nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    :global(html[data-dash='2']) .ld-rail a {
+      padding: calc(12 * var(--px)) calc(16 * var(--px));
+      border-radius: calc(12 * var(--px));
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: inherit;
+      text-decoration: none;
+      opacity: 0.7;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    :global(html[data-dash='2']) .ld-rail a:hover {
+      opacity: 1;
+      background: var(--soft);
+    }
+
+    :global(html[data-dash='2']) .ld-rail a[aria-current='page'] {
+      opacity: 1;
+      background: var(--black);
+      color: var(--bg);
+    }
+
+    :global(html[data-dash='2']) .ld-title {
+      font-size: calc(64 * var(--px));
+    }
+
+    :global(html[data-dash='2']) .ld-big {
+      font-size: calc(54 * var(--px));
+    }
+
+    /* The rail replaces the tool tiles' size: tiles go to a 2-column grid */
+    :global(html[data-dash='2']) .ld-tiles {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    :global(html[data-dash='2']) .ld-tile__name {
+      font-size: calc(30 * var(--px));
+    }
+
+    :global(html[data-dash='2']) .ld-main {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'head' 'kpis' 'chart' 'tools' 'recent';
+    }
+  }
+
+  /* ---------- 3 · Dark bento: one dark panel, uneven tiles ---------- */
+
+  :global(html[data-dash='3']) .ld {
+    --line: rgb(255 255 255 / 0.13);
+    --card: rgb(255 255 255 / 0.06);
+    --soft: rgb(255 255 255 / 0.08);
+    margin: calc(96 * var(--px)) var(--gutter) calc(48 * var(--px));
+    padding: calc(32 * var(--px)) calc(24 * var(--px)) calc(40 * var(--px));
+    background: var(--black);
+    color: var(--white);
+    border-radius: calc(28 * var(--px));
+  }
+
+  :global(html[data-dash='3']) .ld-tile:hover {
+    background: rgb(255 255 255 / 0.12);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  :global(html[data-dash='3']) .ld-pill[data-tag='Library'] {
+    background: var(--green);
+    color: var(--black);
+  }
+
+  :global(html[data-dash='3']) .ld-chart svg {
+    color: var(--green);
+  }
+
+  :global(html[data-dash='3']) .ld-kpi--visits .ld-big {
+    color: var(--green);
+  }
+
+  @media (min-width: 1024px) {
+    :global(html[data-dash='3']) .ld {
+      margin: calc(110 * var(--px)) calc(40 * var(--px)) calc(40 * var(--px));
+      padding: calc(48 * var(--px));
+      border-radius: calc(40 * var(--px));
+    }
+
+    :global(html[data-dash='3']) .ld-title {
+      font-size: calc(90 * var(--px));
+    }
+
+    /* Bento: the grid takes the KPI and tool cards as individual cells */
+    :global(html[data-dash='3']) .ld-main {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-areas:
+        'head head head head'
+        'visits visits chart chart'
+        'visits visits chart chart'
+        'k1 k2 k3 recent'
+        'tool1 tool2 tool3 recent'
+        'tool4 tool5 tool5 recent';
+      row-gap: calc(20 * var(--px));
+    }
+
+    :global(html[data-dash='3']) .ld-kpis,
+    :global(html[data-dash='3']) .ld-tools,
+    :global(html[data-dash='3']) .ld-tiles {
+      display: contents;
+    }
+
+    :global(html[data-dash='3']) .ld-tools > .ld-h2 {
+      display: none;
+    }
+
+    :global(html[data-dash='3']) .ld-tiles > li {
+      display: contents;
+    }
+
+    :global(html[data-dash='3']) .ld-kpi--visits { grid-area: visits; }
+    :global(html[data-dash='3']) .ld-kpi--visits .ld-big { font-size: calc(150 * var(--px)); }
+    :global(html[data-dash='3']) .ld-kpis > .ld-kpi:nth-child(2) { grid-area: k1; }
+    :global(html[data-dash='3']) .ld-kpis > .ld-kpi:nth-child(3) { grid-area: k2; }
+    :global(html[data-dash='3']) .ld-kpis > .ld-kpi:nth-child(4) { grid-area: k3; }
+    :global(html[data-dash='3']) .ld-chart { grid-area: chart; align-self: stretch; }
+    :global(html[data-dash='3']) .ld-recent { grid-area: recent; align-self: stretch; }
+    :global(html[data-dash='3']) .ld-tiles > li:nth-child(1) > .ld-tile { grid-area: tool1; }
+    :global(html[data-dash='3']) .ld-tiles > li:nth-child(2) > .ld-tile { grid-area: tool2; }
+    :global(html[data-dash='3']) .ld-tiles > li:nth-child(3) > .ld-tile { grid-area: tool3; }
+    :global(html[data-dash='3']) .ld-tiles > li:nth-child(4) > .ld-tile { grid-area: tool4; }
+    :global(html[data-dash='3']) .ld-tiles > li:nth-child(5) > .ld-tile { grid-area: tool5; }
+
+    :global(html[data-dash='3']) .ld-big { font-size: calc(56 * var(--px)); }
+    :global(html[data-dash='3']) .ld-tile__name { font-size: calc(30 * var(--px)); }
+    :global(html[data-dash='3']) .ld-chart svg { height: calc(200 * var(--px)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ld-tile {
+      transition: none;
+    }
+    .ld-tile:hover {
+      transform: none;
+    }
+  }
+
+  /* ---------- 4 · Glass: a scene behind frosted tiles, day or night ---------- */
+
+  :global(html[data-dash='4']) .ld,
+  :global(html[data-dash='5']) .ld,
+  :global(html[data-dash='6']) .ld {
+    display: none;
+  }
+
+  :global(html:not([data-dash='4']):not([data-dash='5']):not([data-dash='6'])) .gl {
+    display: none;
+  }
+
+  .gl {
+    --px2: var(--px);
+    --t: #141918;
+    --mute: rgb(20 25 24 / 0.55);
+    --glass: rgb(255 255 255 / 0.9);
+    --glass-edge: rgb(255 255 255 / 0.7);
+    --soft: rgb(20 25 24 / 0.07);
+    --pillbg: rgb(255 255 255 / 0.55);
+    --shadow: 0 calc(18 * var(--px)) calc(40 * var(--px)) rgb(20 50 20 / 0.18);
+    --accent: #0fb12a;
+    position: relative;
+    min-height: 100vh;
+    color: var(--t);
+    transition: color 0.8s ease;
+  }
+
+  :global(html[data-scene='night']) .gl {
+    --t: #eef2ff;
+    --mute: rgb(238 242 255 / 0.62);
+    --glass: rgb(20 28 58 / 0.55);
+    --glass-edge: rgb(255 255 255 / 0.12);
+    --soft: rgb(255 255 255 / 0.09);
+    --pillbg: rgb(255 255 255 / 0.1);
+    --shadow: 0 calc(18 * var(--px)) calc(40 * var(--px)) rgb(0 0 20 / 0.4);
+    --accent: #3be05c;
+  }
+
+  /* Scene: real CSS 3D. The stage tilts with the pointer; every layer sits at
+     its own depth (--z), scaled so it looks the same size at rest, so tilting
+     slides near layers more than far ones (depth parallax). */
+  .gl-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #04081a;
+    perspective: 1000px;
+    perspective-origin: 50% 55%;
+  }
+
+  .gl-stage {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform-origin: 50% 70%;
+    transform: rotateX(calc(var(--my, 0) * -3deg)) rotateY(calc(var(--mx, 0) * 5deg));
+    will-change: transform;
+  }
+
+  .gl-layer {
+    position: absolute;
+    inset: -30%;
+    transform: translateZ(calc(var(--z) * 1px)) scale(calc(1 - var(--z) / 1000));
+    backface-visibility: hidden;
+  }
+
+  .gl-layer--ground,
+  .gl-layer--pines {
+    inset: 0 -30%;
+    transform-origin: 50% 100%;
+  }
+
+  .gl-sky,
+  .gl-hills,
+  .gl-pines,
+  .gl-cloud,
+  .gl-orb {
+    position: absolute;
+    transition: opacity 0.9s ease;
+  }
+
+  .gl-sky {
+    inset: 0;
+  }
+
+  .gl-sky--day {
+    background: linear-gradient(180deg, #5f9fe6 0%, #9cc9f2 42%, #dff0fb 78%);
+  }
+
+  .gl-sky--night {
+    background:
+      radial-gradient(120% 60% at 50% 105%, rgb(80 120 210 / 0.35), transparent 60%),
+      linear-gradient(180deg, #03071a 0%, #0a1838 55%, #15306a 100%);
+    opacity: 0;
+  }
+
+  .gl-sky--night i {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0.2;
+    animation: gl-twinkle var(--d) ease-in-out var(--o) infinite;
+  }
+
+  @keyframes gl-twinkle {
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .gl-orb {
+    top: 24%;
+    left: 62%;
+    width: 11%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  .gl-orb--sun {
+    background: radial-gradient(closest-side, #fffbe6 0 38%, rgb(255 246 200 / 0.55) 52%, rgb(255 240 180 / 0) 100%);
+    filter: blur(2px);
+    transform: scale(1.8);
+  }
+
+  .gl-orb--moon {
+    top: 27%;
+    left: 56%;
+    width: 5.5%;
+    background: #e8edff;
+    box-shadow: inset -14px -4px 0 0 #aab8ec, 0 0 46px 8px rgb(150 175 255 / 0.22);
+    opacity: 0;
+  }
+
+  /* Ground planes are anchored to the bottom of their layer */
+  .gl-hills {
+    left: 0;
+    bottom: 0;
+    width: 100%;
+  }
+
+  .gl-layer--far { --gb: 14vh; }
+  .gl-layer--back { --gb: -6vh; }
+  .gl-layer--front { --gb: -14vh; }
+  .gl-layer--far .gl-hills { height: 56vh; }
+  .gl-layer--back .gl-hills { height: 54vh; }
+  .gl-layer--front .gl-hills { height: 50vh; }
+  .gl-layer--ground .gl-hills { bottom: var(--gb); }
+
+  /* A far layer is projected toward the vanishing point, so its bottom edge
+     rises: solid ground in the hill's end colour keeps it closed underneath */
+  .gl-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 120vh;
+    bottom: calc(var(--gb) - 120vh + 2px);
+    transition: opacity 0.9s ease;
+  }
+
+  .gl-fill--night {
+    opacity: 0;
+  }
+
+  .gl-pines {
+    left: 0;
+    bottom: -2vh;
+    width: 100%;
+    height: 78vh;
+  }
+
+  .gl-hills--night,
+  .gl-pines--night {
+    opacity: 0;
+  }
+
+  .gl-cloud {
+    top: 10vh;
+    width: 42vw;
+    height: 14vh;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0));
+    filter: blur(8px);
+    animation: gl-drift 90s linear infinite;
+  }
+
+  .gl-cloud--2 {
+    top: 24vh;
+    width: 34vw;
+    animation-duration: 120s;
+    animation-delay: -50s;
+  }
+
+  .gl-cloud--3 {
+    top: 4vh;
+    width: 28vw;
+    animation-duration: 150s;
+    animation-delay: -100s;
+    opacity: 0.8;
+  }
+
+  @keyframes gl-drift {
+    from {
+      transform: translateX(-50vw);
+    }
+    to {
+      transform: translateX(120vw);
+    }
+  }
+
+  :global(html[data-scene='night']) .gl-sky--day,
+  :global(html[data-scene='night']) .gl-hills--day,
+  :global(html[data-scene='night']) .gl-pines--day,
+  :global(html[data-scene='night']) .gl-fill--day,
+  :global(html[data-scene='night']) .gl-orb--sun,
+  :global(html[data-scene='night']) .gl-cloud {
+    opacity: 0;
+  }
+
+  :global(html[data-scene='night']) .gl-sky--night,
+  :global(html[data-scene='night']) .gl-hills--night,
+  :global(html[data-scene='night']) .gl-pines--night,
+  :global(html[data-scene='night']) .gl-fill--night,
+  :global(html[data-scene='night']) .gl-orb--moon {
+    opacity: 1;
+  }
+
+  /* Content */
+  .gl-body {
+    position: relative;
+    z-index: 1;
+    padding: calc(170 * var(--px)) var(--gutter) calc(150 * var(--px));
+    display: flex;
+    flex-direction: column;
+    gap: calc(22 * var(--px));
+  }
+
+  .gl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--px));
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .gl-bar__l {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--px));
+  }
+
+  .gl-chip,
+  .gl-pill,
+  .gl-tabs {
+    background: var(--pillbg);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+  }
+
+  .gl-chip {
+    padding: calc(10 * var(--px)) calc(18 * var(--px));
+  }
+
+  .gl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(10 * var(--px));
+    padding: calc(10 * var(--px)) calc(18 * var(--px));
+    color: inherit;
+    text-decoration: none;
+    order: 3;
+  }
+
+  .gl-pill:hover {
+    background: var(--glass);
+  }
+
+  .gl-dot {
+    width: calc(9 * var(--px));
+    height: calc(9 * var(--px));
+    min-width: 8px;
+    min-height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: gl-pulse 2.4s ease-out infinite;
+  }
+
+  @keyframes gl-pulse {
+    70% {
+      box-shadow: 0 0 0 calc(9 * var(--px)) transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .gl-tabs {
+    display: inline-flex;
+    padding: 4px;
+    order: 2;
+  }
+
+  .gl-tabs button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 999px;
+    padding: calc(8 * var(--px)) calc(16 * var(--px));
+    cursor: pointer;
+    opacity: 0.65;
+    transition: background-color 0.25s ease, opacity 0.25s ease, color 0.25s ease;
+  }
+
+  .gl-tabs button[aria-pressed='true'] {
+    background: var(--t);
+    color: var(--bgc, #fff);
+    opacity: 1;
+  }
+
+  :global(html[data-scene='night']) .gl-tabs button[aria-pressed='true'] {
+    --bgc: #0a1330;
+  }
+
+  .gl-tabs button:hover {
+    opacity: 1;
+  }
+
+  .gl-tabs button:focus-visible,
+  .gl-switch:focus-visible,
+  .gl-tile:focus-visible,
+  .gl-dock a:focus-visible,
+  .gl-pill:focus-visible,
+  .gl-stretch:focus-visible {
+    outline: 2px solid var(--t);
+    outline-offset: 3px;
+  }
+
+  /* Day / night switch */
+  .gl-switch {
+    position: relative;
+    width: calc(76 * var(--px));
+    min-width: 56px;
+    height: calc(40 * var(--px));
+    min-height: 30px;
+    padding: 0;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6aaaf0, #bfe0fa);
+    cursor: pointer;
+    transition: background 0.6s ease;
+  }
+
+  :global(html[data-scene='night']) .gl-switch {
+    background: linear-gradient(90deg, #14275a, #2a4a99);
+  }
+
+  .gl-switch__knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    bottom: 3px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff7d6;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.55s ease;
+  }
+
+  :global(html[data-scene='night']) .gl-switch__knob {
+    transform: translateX(calc(100% - 2px));
+    background: #dfe6ff;
+    box-shadow: inset calc(-5 * var(--px)) calc(-2 * var(--px)) 0 0 #9fb0e8, 0 2px 6px rgb(0 0 0 / 0.35);
+  }
+
+  /* Tiles */
+  .gl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: auto;
+    gap: calc(14 * var(--px));
+  }
+
+  .gl-lib {
+    grid-column: 1 / -1;
+    min-height: calc(220 * var(--px));
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--glass-edge));
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%);
+  }
+
+  .gl-section {
+    grid-column: 1 / -1;
+    margin-top: calc(14 * var(--px));
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .gl-section span {
+    margin-left: 8px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--mute);
+  }
+
+  .gl-tool {
+    min-height: calc(140 * var(--px));
+    min-height: max(112px, calc(140 * var(--px)));
+  }
+
+  .gl-tool .gl-title {
+    font-size: calc(26 * var(--px));
+    font-size: max(18px, calc(26 * var(--px)));
+  }
+
+  .gl-tool__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .gl-tag {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: max(11px, calc(12 * var(--px)));
+    font-weight: 700;
+  }
+
+  /* Visitors: a tiny badge, bottom left */
+  .gl-stat {
+    position: fixed;
+    left: calc(26 * var(--px));
+    left: max(14px, calc(26 * var(--px)));
+    bottom: calc(26 * var(--px));
+    bottom: max(14px, calc(26 * var(--px)));
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--pillbg);
+    border: 1px solid var(--glass-edge);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    color: inherit;
+    text-decoration: none;
+    font-size: max(11px, calc(12 * var(--px)));
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gl-stat:hover {
+    background: var(--glass);
+  }
+
+  .gl-stat span:last-child {
+    font-weight: 400;
+    color: var(--mute);
+  }
+
+  @media (max-width: 700px) {
+    .gl-stat {
+      bottom: calc(26 * var(--px) + 62px);
+    }
+  }
+
+  .gl-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--px));
+    padding: calc(22 * var(--px));
+    min-height: calc(190 * var(--px));
+    border-radius: calc(28 * var(--px));
+    background: var(--glass);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease, background-color 0.8s ease, box-shadow 0.35s ease;
+  }
+
+  .gl-tile:hover {
+    transform: translateY(-4px) scale(1.012);
+  }
+
+  .gl-stretch {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: 1;
+  }
+
+  .gl-label {
+    font-size: calc(13 * var(--px));
+    font-size: max(12px, calc(13 * var(--px)));
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .gl-title {
+    font-weight: 700;
+    font-size: calc(30 * var(--px));
+    line-height: 1.05;
+  }
+
+  .gl-note,
+  .gl-sub {
+    font-size: var(--fs-sm);
+    color: var(--mute);
+    max-width: 34em;
+  }
+
+  .gl-big {
+    font-weight: 700;
+    font-size: calc(78 * var(--px));
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .gl-bars {
+    display: block;
+    width: 100%;
+    height: calc(70 * var(--px));
+    min-height: 50px;
+    margin-top: auto;
+    color: var(--accent);
+  }
+
+  .gl-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(10 * var(--px));
+    margin-top: auto;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .gl-badge {
+    display: grid;
+    place-items: center;
+    width: calc(36 * var(--px));
+    height: calc(36 * var(--px));
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 50%;
+    background: var(--soft);
+    transition: background-color 0.3s ease, transform 0.35s ease;
+  }
+
+  .gl-tile:hover .gl-badge {
+    background: var(--t);
+    color: #fff;
+    transform: translateX(3px);
+  }
+
+  :global(html[data-scene='night']) .gl-tile:hover .gl-badge {
+    color: #0a1330;
+  }
+
+  .gl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(8 * var(--px));
+    pointer-events: auto;
+  }
+
+  .gl-chips a {
+    padding: calc(7 * var(--px)) calc(14 * var(--px));
+    border-radius: 999px;
+    background: var(--soft);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  .gl-chips a:hover {
+    background: var(--t);
+    color: #fff;
+  }
+
+  :global(html[data-scene='night']) .gl-chips a:hover {
+    color: #0a1330;
+  }
+
+  .gl-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gl-rows a,
+  .gl-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: calc(12 * var(--px));
+    padding: calc(10 * var(--px)) 0;
+    border-bottom: 1px solid var(--soft);
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  .gl-rows li:last-child a {
+    border-bottom: 0;
+  }
+
+  .gl-rows a:hover .gl-rows__t,
+  .gl-link:hover span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .gl-rows__t {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .gl-rows__d {
+    font-weight: 400;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+
+  .gl-link small {
+    font-weight: 400;
+    color: var(--mute);
+    margin-left: 6px;
+  }
+
+  .gl-more {
+    margin-top: auto;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: inherit;
+  }
+
+  /* Focus tabs dim the tiles outside the chosen group */
+  .gl[data-view='library'] .gl-tile:not([data-group~='library']),
+  .gl[data-view='tools'] .gl-tile:not([data-group~='tools']) {
+    opacity: 0.22;
+    pointer-events: none;
+    transform: scale(0.985);
+  }
+
+  /* Dock */
+  .gl-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26 * var(--px));
+    z-index: 5;
+    transform: translateX(-50%);
+    display: flex;
+    gap: calc(10 * var(--px));
+    padding: calc(10 * var(--px));
+    border-radius: 999px;
+    background: var(--pillbg);
+    border: 1px solid var(--glass-edge);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: var(--shadow);
+  }
+
+  .gl-dock a {
+    display: grid;
+    place-items: center;
+    width: calc(48 * var(--px));
+    height: calc(48 * var(--px));
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 50%;
+    background: var(--glass);
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: var(--fs-sm);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .gl-dock a:hover {
+    transform: translateY(-6px) scale(1.12);
+  }
+
+  @media (min-width: 1024px) {
+    .gl-body {
+      padding: calc(205 * var(--px)) calc(60 * var(--px)) calc(130 * var(--px));
+      gap: calc(28 * var(--px));
+    }
+
+    .gl-pill {
+      order: 0;
+    }
+
+    .gl-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: calc(22 * var(--px));
+    }
+
+    .gl-tile.gl-lib {
+      min-height: calc(280 * var(--px));
+    }
+
+    .gl-tile.gl-tool {
+      min-height: calc(180 * var(--px));
+    }
+
+    .gl-tool .gl-title {
+      font-size: calc(32 * var(--px));
+    }
+
+    .gl-tile {
+      padding: calc(30 * var(--px));
+      border-radius: calc(36 * var(--px));
+      min-height: 0;
+      gap: calc(10 * var(--px));
+    }
+
+    .gl-title {
+      font-size: calc(42 * var(--px));
+    }
+
+    .gl-big {
+      font-size: calc(150 * var(--px));
+    }
+
+    .gl-bars {
+      height: calc(120 * var(--px));
+    }
+
+    .gl-lib .gl-title {
+      font-size: calc(58 * var(--px));
+    }
+  }
+
+  /* ---------- 5 · Woodcut: the same depth planes, cut as a relief print ---------- */
+
+  .gl {
+    --wp: #f1ead8; /* paper */
+    --wi: #141413; /* ink */
+  }
+
+  :global(html[data-scene='night']) .gl {
+    --wp: #121210;
+    --wi: #ece4cf;
+  }
+
+  .wc-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .wc-p {
+    fill: var(--wp);
+  }
+
+  .wc-i {
+    fill: var(--wi);
+  }
+
+  .wc-s {
+    stroke: var(--wi);
+  }
+
+  :global(html:not([data-dash='5'])) .wc-layer,
+  :global(html:not([data-dash='5'])) .wc-defs {
+    display: none;
+  }
+
+  :global(html[data-dash='5']) .gl-layer:not(.wc-layer) {
+    display: none;
+  }
+
+  :global(html[data-dash='5']) .gl-scene {
+    background: var(--wp);
+  }
+
+  .wc-sky {
+    position: absolute;
+    inset: 0;
+    background: var(--wp);
+  }
+
+  /* Paper grain */
+  .wc-sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .wc-sunwrap {
+    position: absolute;
+    left: 61%;
+    top: 31%;
+    width: 0;
+    height: 0;
+  }
+
+  /* Rays are gouged lines: fixed grid of wedges that turns in steps, like re-pulled prints */
+  .wc-rays {
+    position: absolute;
+    width: 190vmax;
+    aspect-ratio: 1;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    background: repeating-conic-gradient(var(--wi) 0 1.6deg, transparent 1.6deg 7.5deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 3.5%, #000 4.5%, #000 14%, transparent 44%);
+    mask-image: radial-gradient(closest-side, transparent 3.5%, #000 4.5%, #000 14%, transparent 44%);
+    animation: wc-turn 90s steps(180) infinite;
+    opacity: 0.85;
+  }
+
+  .wc-rays--thin {
+    background: repeating-conic-gradient(from 2.4deg, var(--wi) 0 0.5deg, transparent 0.5deg 3.75deg);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 5%, #000 6%, #000 9%, transparent 26%);
+    mask-image: radial-gradient(closest-side, transparent 5%, #000 6%, #000 9%, transparent 26%);
+    animation-direction: reverse;
+    animation-duration: 140s;
+  }
+
+  @keyframes wc-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .wc-sun {
+    position: absolute;
+    width: 11vmax;
+    aspect-ratio: 1;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, var(--wi) 0 0.9vmax, var(--wp) 0.9vmax 1.25vmax);
+    border: 0.45vmax solid var(--wi);
+    box-shadow: 0 0 0 0.5vmax var(--wp), 0 0 0 0.85vmax var(--wi);
+  }
+
+  .wc-layer--clouds {
+    overflow: visible;
+  }
+
+  .wc-cloud {
+    position: absolute;
+    top: 22%;
+    left: 0;
+    width: 34vw;
+    animation: wc-drift 110s steps(660) infinite;
+  }
+
+  .wc-cloud--2 {
+    top: 33%;
+    width: 24vw;
+    animation-duration: 150s;
+    animation-delay: -60s;
+  }
+
+  .wc-cloud--3 {
+    top: 14%;
+    width: 30vw;
+    animation-duration: 190s;
+    animation-delay: -120s;
+  }
+
+  @keyframes wc-drift {
+    from {
+      transform: translateX(-40vw);
+    }
+    to {
+      transform: translateX(150vw);
+    }
+  }
+
+  .wc-svg {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    bottom: var(--gb);
+    filter: url(#wc-rough);
+  }
+
+  .gl-layer--far .wc-svg { height: 56vh; }
+  .gl-layer--back .wc-svg { height: 54vh; }
+  .gl-layer--front .wc-svg { height: 50vh; }
+
+  .wc-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 120vh;
+    bottom: calc(var(--gb) - 120vh + 2px);
+  }
+
+  .wc-fill--p { background: var(--wp); }
+  .wc-fill--i { background: var(--wi); }
+
+  .wc-pines {
+    position: absolute;
+    left: 0;
+    bottom: -2vh;
+    width: 100%;
+    height: 78vh;
+    filter: url(#wc-rough);
+  }
+
+  /* Content as printed cards: opaque paper, ink line, hard offset shadow */
+  :global(html[data-dash='5']) .gl {
+    --t: var(--wi);
+    --mute: color-mix(in srgb, var(--wi) 62%, transparent);
+    --glass: var(--wp);
+    --glass-edge: var(--wi);
+    --pillbg: var(--wp);
+    --soft: color-mix(in srgb, var(--wi) 10%, transparent);
+    --shadow: calc(8 * var(--px)) calc(8 * var(--px)) 0 var(--wi);
+    --accent: var(--wi);
+    --bgc: var(--wp);
+  }
+
+  :global(html[data-dash='5'][data-scene='night']) .gl-tabs button[aria-pressed='true'] {
+    --bgc: var(--wp);
+  }
+
+  :global(html[data-dash='5']) .gl-tile,
+  :global(html[data-dash='5']) .gl-chip,
+  :global(html[data-dash='5']) .gl-pill,
+  :global(html[data-dash='5']) .gl-tabs,
+  :global(html[data-dash='5']) .gl-dock {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 2px solid var(--wi);
+  }
+
+  :global(html[data-dash='5']) .gl-tile {
+    border-radius: 4px;
+    transition: transform 0.2s steps(3), opacity 0.45s ease, box-shadow 0.2s steps(3);
+  }
+
+  :global(html[data-dash='5']) .gl-tile:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: calc(12 * var(--px)) calc(12 * var(--px)) 0 var(--wi);
+  }
+
+  :global(html[data-dash='5']) .gl-title,
+  :global(html[data-dash='5']) .gl-big {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  :global(html[data-dash='5']) .gl-label {
+    font-size: max(11px, calc(12 * var(--px)));
+    letter-spacing: 0.14em;
+  }
+
+  :global(html[data-dash='5']) .gl-dock {
+    box-shadow: calc(5 * var(--px)) calc(5 * var(--px)) 0 var(--wi);
+  }
+
+  :global(html[data-dash='5']) .gl-dock a {
+    border: 2px solid var(--wi);
+    border-radius: 4px;
+  }
+
+  :global(html[data-dash='5']) .gl-switch {
+    border: 2px solid var(--wi);
+    background: var(--wp);
+  }
+
+  :global(html[data-dash='5']) .gl-switch__knob,
+  :global(html[data-scene='night'][data-dash='5']) .gl-switch__knob {
+    background: var(--wi);
+    box-shadow: none;
+  }
+
+  :global(html[data-dash='5']) .gl-badge,
+  :global(html[data-dash='5']) .gl-chips a {
+    border: 2px solid var(--wi);
+    background: transparent;
+  }
+
+  :global(html[data-dash='5']) .gl-tile:hover .gl-badge,
+  :global(html[data-dash='5']) .gl-chips a:hover {
+    background: var(--wi);
+    color: var(--wp);
+  }
+
+  :global(html[data-dash='5']) .gl-rows a,
+  :global(html[data-dash='5']) .gl-link {
+    border-bottom: 2px dotted var(--wi);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wc-rays,
+    .wc-cloud {
+      animation: none;
+    }
+  }
+
+  /* ---------- 6 · Street: a photo behind the tiles (woodcut lines or liquid ripple) ---------- */
+
+  .st-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: #070b14;
+  }
+
+  .st-scene canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(html:not([data-dash='6'])) .st-scene {
+    display: none;
+  }
+
+  :global(html[data-dash='6']) .gl-scene,
+  :global(html[data-dash='6']) .gl-switch {
+    display: none;
+  }
+
+  :global(html[data-dash='6']) .gl {
+    --glass: rgb(12 16 28 / 0.62);
+    --pillbg: rgb(12 16 28 / 0.55);
+    --glass-edge: rgb(255 255 255 / 0.14);
+    --accent: #7fd6ff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-cloud,
+    .gl-dot,
+    .gl-sky--night i {
+      animation: none;
+    }
+
+    .gl-stage {
+      transform: none;
+    }
+
+    .gl-tile,
+    .gl-dock a,
+    .gl-switch__knob,
+    .gl-sky,
+    .gl-hills {
+      transition: none;
+    }
+
+    .gl-tile:hover,
+    .gl-dock a:hover {
+      transform: none;
+    }
+  }
+</style>

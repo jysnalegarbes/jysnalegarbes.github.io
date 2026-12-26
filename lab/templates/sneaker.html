@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Loamrunner (fictional)</title><link rel="stylesheet" href="base.css">
+<style>body{color:#1e211b;background:#ece8e2}</style>
+<canvas id="c" width="1920" height="980"></canvas>
+<nav class="nav"><div style="font:900 34px 'ArchivoW';font-stretch:125%">LOAMRUNNER</div><div class="links"><span>Shop</span><span>Drops</span><span>Field notes</span></div><div class="pill">Cart · 0</div></nav>
+<div class="btn" style="left:100px;top:830px;background:#1e211b;color:#f4efe4">Get the drop</div>
+<script src="base.js"></script>
+<script>
+// Ink: the photo is reprinted as halftone dots that spread across the page.
+const cv=document.getElementById('c'), x=cv.getContext('2d'), K=1920/1448, OY=-190, STEP=7;
+// Shoe and lace outlines (image coordinates), so light parts stay light against the orange.
+const SHOE=[[560,720],[600,690],[640,620],[700,560],[760,490],[800,440],[845,385],[880,310],[945,262],[1000,250],[1062,292],[1100,240],[1180,198],[1173,143],[1237,135],[1242,170],[1226,215],[1256,260],[1292,320],[1327,390],[1362,440],[1380,500],[1382,548],[1348,592],[1292,618],[1252,658],[1182,662],[1132,702],[1112,752],[1062,782],[992,792],[962,832],[890,852],[800,850],[720,824],[660,830],[600,802],[562,765]];
+const LACE=[[625,478],[655,440],[700,400],[755,310],[800,258],[875,244],[935,272],[915,305],[840,285],[795,325],[772,385],[722,425],[648,488]];
+const shape=new Path2D(); for(const P of [SHOE,LACE]){P.forEach(([a,b],i)=>shape[i?'lineTo':'moveTo'](a*K,b*K+OY));shape.closePath();}
+load('img/sneaker.jpg').then((img)=>Promise.all([document.fonts.load("900 300px ArchivoW")]).then(()=>{
+  const off=new OffscreenCanvas(1920,980), o=off.getContext('2d',{willReadFrequently:true});
+  o.drawImage(img,0,OY,1920,1086*K); const px=o.getImageData(0,0,1920,980).data;
+  const dots=[]; for(let row=0,y=0;y<990;y+=STEP,row++) for(let X=(row%2)*STEP/2;X<1920;X+=STEP){
+    const i=((Math.min(979,y|0))*1920+Math.min(1919,X|0))*4, l=(.3*px[i]+.59*px[i+1]+.11*px[i+2])/255;
+    if(!o.isPointInPath(shape,X,y))continue; const d=Math.max(.06,Math.min(1,(.92-l)/.8)); dots.push([X,y,Math.pow(d,.95)*STEP*.68]); }
+  start((t)=>{
+    x.filter='none';x.globalCompositeOperation='source-over';
+    if(BEFORE){x.drawImage(img,0,OY,1920,1086*K);x.font="800 92px ArchivoW";x.fillStyle='#1e211b';x.fillText('Trail ready.',100,470);return;}
+    x.fillStyle='#f1e7d3';x.fillRect(0,0,1920,980);
+    const front=Math.min(t/2.2,1)*2300;
+    x.fillStyle='#ee5a2a';x.beginPath();x.arc(1300,500,430*Math.min(t/1.2,1),0,7);x.fill();
+    x.font="900 176px ArchivoW";x.fontStretch='expanded';x.textAlign='left';x.fillText('TRAIL',90,450);x.fillText('READY',90,625);
+    if(t>.5){x.fillStyle='#fbf5e8';x.fill(shape);}
+    x.globalCompositeOperation='multiply';x.fillStyle='#232a1c';x.beginPath();
+    for(const [a,b,r] of dots){const k=Math.max(0,Math.min(1,(front-Math.hypot(a-1900,b-900))/220));if(k<=0)continue;x.moveTo(a+r*k,b);x.arc(a,b,r*k,0,7);}
+    x.fill();
+  });
+}));
+</script>

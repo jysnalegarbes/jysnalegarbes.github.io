@@ -1,0 +1,1006 @@
+---
+/*
+  The Vault (/lab/): category cards, each opening a modal. One markup, five
+  looks the visitor can switch between (Cutting mat first). The look is
+  html[data-demo='1'…'5'], set before paint in pages/lab/index.astro.
+*/
+import { existsSync } from 'node:fs';
+import { Image, getImage } from 'astro:assets';
+import { CARDS, CATEGORIES, BASE_CSS, buildPrompt, buildCode } from '../../scripts/uix-library/cards';
+import { templates, heroPrompt } from '../../data/lab-templates';
+import { skills, curated } from '../../data/lab-skills';
+import { tools, desktop } from '../../data/lab-tools';
+import auth from '../../config/vault-auth.json';
+
+// Accounts are on: the code and the downloads come from the private bucket, not from this page
+const gated = !!(auth.url && auth.key);
+
+const covers = import.meta.glob<{ default: ImageMetadata }>('../../assets/projects/*/cover.png', { eager: true });
+const cover = (slug: string) => covers[`../../assets/projects/${slug}/cover.png`]?.default;
+
+// Shown until a loop plays: slow connections and reduced motion
+const poster: Record<string, string> = {};
+for (const s of ['portfolio', 'ferrum', 'agos', 'casa-sole']) {
+  const src = cover(s);
+  if (src) poster[s] = (await getImage({ src, width: 720 })).src;
+}
+
+const reels = [
+  { file: 'portfolio', cover: 'portfolio', name: 'Portfolio' },
+  { file: 'ferrum', cover: 'ferrum', name: 'Ferrum' },
+  { file: 'casa-sole', cover: 'casa-sole', name: 'Casa Sole' },
+  { file: 'westhills', cover: 'westhills-group', name: 'Westhills' },
+  { file: 'agos', cover: 'agos', name: 'Agos' },
+  { file: 'wykend-devs', cover: 'wykend-devs', name: 'Wykend Devs' },
+  { file: 'workonek', cover: 'workonek', name: 'Workonek' },
+  { file: 'tattoo-aesthetics', cover: 'tattoo-aesthetics', name: 'Tattoo & Aesthetics' },
+];
+
+// Muted cuts of reels already posted on his channel, public/lab/vertical/
+const vertical = [
+  { file: 'three-colors', name: 'Three colors, three sites' },
+  { file: 'portfolio-tour', name: 'A tour of this portfolio' },
+];
+
+const promptCount = CARDS.length + templates.length;
+
+const TIER = { free: 'Free', signup: 'Free account · soon', premium: 'Premium · soon' } as const;
+
+// Drop public/lab/explainers/<category>.mp4 in and its modal gets a "Watch how it works" button
+const explainer = (id: string) => (existsSync(`public/lab/explainers/${id}.mp4`) ? `/lab/explainers/${id}.mp4` : null);
+
+const cats: { id: string; name: string; count?: number; unit: string; note: string; access?: string }[] = [
+  { id: 'effects', name: 'Effects', count: CARDS.length, unit: 'animations', note: 'Motion patterns, each with a prompt and the code', access: gated ? 'Prompts are free. The code needs a free account.' : 'Prompts are free. Code is open for now and will need a free account later.' },
+  { id: 'templates', name: 'Templates', count: templates.length, unit: 'heroes', note: 'Website heroes, each with a prompt and the code', access: gated ? 'Prompts are free. Downloads need a free account.' : 'Prompts are free. Downloads are open for now and will need a free account later.' },
+  { id: 'prompts', name: 'Prompts', count: promptCount, unit: 'prompts', note: 'Paste into your AI and build it', access: 'All open for now. Prompts promised in a reel stay free.' },
+  { id: 'tools', name: 'Tools', count: tools.length, unit: 'free tools', note: 'They run right here. Your files stay with you' },
+  { id: 'maker', name: 'Showreel maker', unit: 'Premium · coming soon', note: 'For one website, all your work, or a vertical reel' },
+  { id: 'skills', name: 'Skills', count: skills.length + curated.length, unit: 'Claude skills', note: 'Commands that teach Claude a job' },
+  { id: 'logo', name: 'Logo animation', unit: 'Premium · coming soon', note: 'Bring a logo or brand mark to life' },
+];
+
+// Category pills in the Effects modal, in the library's own order
+const pills = CATEGORIES.flatMap((g) => [...g.items])
+  .map((name) => ({ name, n: CARDS.filter((c) => c.cat === name).length }))
+  .filter((c) => c.n);
+
+const promptPills = [{ name: 'Full heroes', n: templates.length }, ...pills];
+
+// Jayson's own logo in four styles (QUESTS/07_Logo-Animation), public/lab/logo/
+const logoStyles = [
+  { id: 'construct', name: 'Construct' },
+  { id: 'sweep', name: 'Light sweep' },
+  { id: 'kinetic', name: 'Kinetic' },
+  { id: 'draw', name: 'Draw on' },
+];
+
+const looks = [
+  { n: '1', id: 'gallery', name: 'Gallery' },
+  { n: '2', id: 'night', name: 'Night' },
+  { n: '3', id: 'mat', name: 'Cutting mat' },
+  { n: '4', id: 'blocks', name: 'Blocks' },
+  { n: '5', id: 'folders', name: 'Folders' },
+];
+
+const hero = CARDS.find((c) => c.id === 'fx-black-hole') ?? CARDS[0];
+const stageCss = BASE_CSS + CARDS.map((c) => c.css).join('\n');
+const copyData = Object.fromEntries([
+  ...CARDS.map((c) => [c.id, { prompt: buildPrompt(c), code: gated ? '' : buildCode(c), js: c.js ?? '' }]),
+  ...templates.map((t) => [`hero-${t.slug}`, { prompt: heroPrompt(t), code: '', js: '' }]),
+]);
+---
+
+<style is:inline set:html={stageCss}></style>
+<script type="application/json" id="lb-data" is:inline set:html={JSON.stringify(copyData).replace(/</g, '\\u003c')}></script>
+
+<section class="lb" data-lb>
+  <div class="lb-top">
+    <a class="lb-brand" href="/" aria-label="Jayson Alegarbes, home">
+      <img src="/images/brand/logo-mark.svg" width="46" height="46" alt="" />
+      <span>Jayson<br />Alegarbes</span>
+    </a>
+    <div class="lb-top__links">
+      <a class="lb-btn lb-home" href="/">My portfolio</a>
+      {gated && <button type="button" class="lb-btn" data-auth-open aria-haspopup="dialog">Sign in</button>}
+    </div>
+  </div>
+  <header class="lb-head">
+    <h1 class="lb-title"><span class="serif-italic">the</span> <span class="lb-title__name">Vault</span></h1>
+    <div class="lb-aside">
+      <p class="lb-sub">Effects, prompts, templates and tools from everything I build. Take what you need.</p>
+      <div class="lb-arrows">
+        <button type="button" class="lb-btn" data-lb-prev aria-label="Scroll left">←</button>
+        <button type="button" class="lb-btn" data-lb-next aria-label="Scroll right">→</button>
+      </div>
+    </div>
+  </header>
+
+  {import.meta.env.DEV && (
+    <nav class="lb-private" aria-label="Private pages (dev server only)">
+      Only you see this: <a href="/lab/uixnmatch/rounds/">Rounds</a> <a href="/lab/uixnmatch/studies/">Studies</a> <a href="/lab/capture/">Reel Capture</a> <a href="/lab/analytics/">Analytics</a> <a href="/lab/one-page/">One page</a>
+    </nav>
+  )}
+
+  <div class="lb-grid" data-lb-track>
+    {cats.map((c, i) => (
+      <button type="button" class={`lb-card lb-card--${c.id}`} data-lb-open={c.id} aria-haspopup="dialog">
+        <span class="lb-media" aria-hidden="true">
+          {c.id === 'effects' && (
+            <span class="lb-fx" data-fit data-cover><span class="lb-fit" data-ul-card={hero.id}><span class="ui-stage" set:html={hero.html} /></span></span>
+          )}
+          {c.id === 'templates' && (
+            <span class="lb-fan">
+              {['sneaker', 'perfume', 'cabin'].map((s) => <img src={`/lab/templates/img/${s}.jpg`} alt="" loading="lazy" />)}
+            </span>
+          )}
+          {c.id === 'prompts' && (
+            <span class="lb-term">
+              <span class="lb-term__dots"><i /><i /><i /></span>
+              <span class="lb-term__text">{hero.brief}</span>
+            </span>
+          )}
+          {c.id === 'tools' && <span class="lb-icons">{tools.map((t) => <i>{t.icon}</i>)}</span>}
+          {c.id === 'maker' && (
+            <span class="lb-maker">
+              <video src="/reels/ferrum.mp4" poster={poster.ferrum} muted loop playsinline preload="metadata" data-auto></video>
+              <span class="lb-maker__line">
+                {['agos', 'casa-sole', 'workonek', 'wykend-devs'].map((s) => cover(s) && <Image src={cover(s)!} alt="" width={240} />)}
+                <i></i>
+              </span>
+            </span>
+          )}
+          {c.id === 'skills' && <span class="lb-cmds">{skills.map((k) => <code>{k.command}</code>)}</span>}
+          {c.id === 'logo' && (
+            <span class="lb-reel">
+              <video src="/lab/logo/construct.mp4" poster="/lab/logo/poster.jpg" muted loop playsinline preload="metadata" data-auto></video>
+            </span>
+          )}
+        </span>
+        <span class="lb-info">
+          <span class="lb-index">{String(i + 1).padStart(2, '0')}</span>
+          <span class="lb-name">{c.name}</span>
+          <span class="lb-note">{c.note}</span>
+          <span class="lb-count">{c.count && <b>{c.count}</b>} {c.unit}</span>
+          <span class="lb-go">↗</span>
+        </span>
+      </button>
+    ))}
+  </div>
+
+  {cats.map((c) => (
+    <dialog class="lb-modal" data-lb-modal={c.id} aria-label={c.name} tabindex="-1">
+      <div class="lb-modal__in">
+        <header class="lb-modal__head">
+          <div class="lb-modal__lead">
+            <button type="button" class="lb-btn" data-lb-back hidden>← Back</button>
+            <div>
+              <h2 data-lb-h>{c.name}</h2>
+              <p data-lb-p>{c.note}</p>
+            </div>
+          </div>
+          <div class="lb-modal__tools">
+            {(c.id === 'effects' || c.id === 'prompts') && (
+              <input type="search" class="lb-search" placeholder="Search" aria-label={`Search ${c.name}`} data-lb-search />
+            )}
+            <button type="button" class="lb-btn lb-btn--x" data-lb-close aria-label="Close">✕</button>
+          </div>
+        </header>
+
+        {explainer(c.id) && (
+          <details class="lb-how">
+            <summary>Watch how it works</summary>
+            <video src={explainer(c.id)} controls playsinline preload="none"></video>
+          </details>
+        )}
+
+        {(c.id === 'effects' || c.id === 'prompts') && (
+          <div class="lb-pills" role="group" aria-label={`Filter ${c.name.toLowerCase()} by category`} data-lb-pills>
+            <button type="button" aria-pressed="true" data-cat="">All <b>{c.count}</b></button>
+            {(c.id === 'effects' ? pills : promptPills).map((p) => <button type="button" aria-pressed="false" data-cat={p.name}>{p.name} <b>{p.n}</b></button>)}
+          </div>
+        )}
+
+        <div class="lb-modal__body" data-lb-list>
+          {c.id === 'effects' && (
+            <ul class="lb-list lb-list--fx">
+              {CARDS.map((card) => (
+                <li class="lb-item lb-item--open" data-lb-item={card.id} data-name={card.title} data-kind={card.cat} data-text={card.desc} data-search={`${card.title} ${card.desc} ${card.cat}`.toLowerCase()}>
+                  <div class="lb-stage" data-fit><div class="lb-fit" data-ul-card={card.id}><div class="ui-stage" set:html={card.html} /></div></div>
+                  <h3><button type="button" class="lb-open">{card.title}</button></h3>
+                  <p>{card.cat}</p>
+                  <div class="lb-actions">
+                    <button type="button" class="lb-btn" data-copy={`prompt:${card.id}`}>Copy prompt</button>
+                    <button type="button" class="lb-btn lb-btn--acc" data-copy={`code:${card.id}`} data-member={gated}>Copy code</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {c.id === 'templates' && (
+            <ul class="lb-list lb-list--tpl">
+              {templates.map((t) => (
+                <li class="lb-item lb-item--open" data-lb-item={t.slug} data-name={t.name} data-kind={t.kind} data-text={t.effect} data-tall={t.tall} data-still={t.still}>
+                  <div class:list={['lb-frame', { 'lb-frame--tall': t.tall }]} data-frame data-width={t.tall ? 1000 : 1920}>
+                    <iframe data-src={`/lab/templates/${t.slug}.html`} title={`${t.name} hero`} scrolling="no" tabindex="-1"></iframe>
+                  </div>
+                  <h3><button type="button" class="lb-open">{t.name}</button> <span>{t.kind}</span></h3>
+                  <p>{t.effect}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {c.id === 'prompts' && (
+            <div class="lb-prompts">
+              <ul class="lb-list lb-list--rows">
+                {templates.map((t) => (
+                  <li class="lb-row" data-prompt-id={`hero-${t.slug}`} data-hero={t.slug} data-tall={t.tall} data-name={`${t.name} hero`} data-kind="Full heroes" data-search={`${t.name} ${t.kind} ${t.effect} full hero`.toLowerCase()}>
+                    <button type="button" class="lb-pick"><b>{t.name} hero</b><span>{t.kind} · {t.effect}</span></button>
+                    <button type="button" class="lb-btn" data-copy={`prompt:hero-${t.slug}`} aria-label={`Copy the ${t.name} hero prompt`}>Copy</button>
+                  </li>
+                ))}
+                {CARDS.map((card) => (
+                  <li class="lb-row" data-prompt-id={card.id} data-name={card.title} data-kind={card.cat} data-search={`${card.title} ${card.desc} ${card.cat}`.toLowerCase()}>
+                    <button type="button" class="lb-pick"><b>{card.title}</b><span>{card.cat} · {card.desc}</span></button>
+                    <button type="button" class="lb-btn" data-copy={`prompt:${card.id}`} aria-label={`Copy the ${card.title} prompt`}>Copy</button>
+                  </li>
+                ))}
+              </ul>
+              <aside class="lb-preview" aria-label="What this prompt makes" data-lb-preview>
+                <div class="lb-stage" data-fit data-slot></div>
+                <div class="lb-preview__meta">
+                  <h3 data-d="name"></h3>
+                  <p data-d="kind"></p>
+                  <button type="button" class="lb-btn lb-btn--acc" data-d="copy" data-copy="">Copy prompt</button>
+                </div>
+                <pre class="lb-text" data-d="prompt" tabindex="0" aria-label="Prompt text"></pre>
+              </aside>
+            </div>
+          )}
+
+          {c.id === 'tools' && (
+            <Fragment>
+              <ul class="lb-list lb-list--tools">
+                {tools.map((t) => (
+                  <li class="lb-tool lb-item--open" data-lb-item={t.id} data-name={t.name} data-kind={t.verb}>
+                    <i>{t.icon}</i>
+                    <h3><button type="button" class="lb-open">{t.name}</button></h3>
+                    <p>{t.verb}</p>
+                  </li>
+                ))}
+              </ul>
+              <section class="lb-more">
+                <h3>Free tools on my own computer</h3>
+                <p>Other people made these, and they can't run in a browser. Each link goes to the official page. Check the license before you use one for paid work.</p>
+                <ul class="lb-links">
+                  {desktop.map((t) => (
+                    <li class="lb-link">
+                      <a href={`https://github.com/${t.repo}`} target="_blank" rel="noopener"><b>{t.name}</b> <span aria-hidden="true">↗</span></a>
+                      <p>{t.text}</p>
+                      {t.install && <button type="button" class="lb-btn" data-copy="text:" data-text={t.install}>Copy Windows install command</button>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Fragment>
+          )}
+
+          {c.id === 'maker' && (
+            <div class="lb-plan">
+              <p class="lb-plan__lead">Show your work moving, without opening a video editor.</p>
+              <section class="lb-kind">
+                <header>
+                  <h3>Website showreel</h3>
+                  <span class="lb-tier">{TIER.premium}</span>
+                  <p>One website, shown on a laptop and a phone in about 28 seconds. For a case study or a launch post.</p>
+                </header>
+                <ul class="lb-list lb-list--reels">
+                  {reels.map((r) => (
+                    <li class="lb-item" data-reel>
+                      <div class="lb-video">
+                        {cover(r.cover) && <Image src={cover(r.cover)!} alt="" width={720} />}
+                        <video src={`/reels/${r.file}.mp4`} muted loop playsinline preload="none" aria-label={`${r.name} showreel`}></video>
+                      </div>
+                      <h4>{r.name}</h4>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <section class="lb-kind">
+                <header>
+                  <h3>Project showreel</h3>
+                  <span class="lb-tier">{TIER.premium}</span>
+                  <p>All your work in one fast cut, on the beat of a track. For your homepage, your profile or a client pitch.</p>
+                </header>
+                <video class="lb-kind__wide" src="/reels/about.mp4" poster="/reels/about-poster.jpg" muted loop playsinline preload="none" data-auto aria-label="My own project showreel, 2022 to 2026"></video>
+              </section>
+              <section class="lb-kind">
+                <header>
+                  <h3>Vertical reel</h3>
+                  <span class="lb-tier">{TIER.premium}</span>
+                  <p>Your work in 9:16, with the text kept clear of the app buttons. For Reels, TikTok and Shorts.</p>
+                </header>
+                <div class="lb-vertical">
+                  {vertical.map((v) => (
+                    <figure>
+                      <video src={`/lab/vertical/${v.file}.mp4`} poster={`/lab/vertical/${v.file}.jpg`} width="540" height="960" muted loop playsinline preload="none" data-auto aria-label={`${v.name}, vertical reel`}></video>
+                      <figcaption>{v.name}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </section>
+              <section class="lb-kind">
+                <header>
+                  <h3>How it will work</h3>
+                  <p>This is the plan. The maker isn't built yet. The reels above are the ones I made for my own work.</p>
+                </header>
+                <ol>
+                  <li><b>Add your work</b><span>Screenshots or a short recording, your name and your colors.</span></li>
+                  <li><b>Pick a template</b><span>Preview your own reel live before you export it.</span></li>
+                  <li><b>Export the MP4</b><span>It renders on your device, so your files stay with you.</span></li>
+                </ol>
+              </section>
+            </div>
+          )}
+
+          {c.id === 'logo' && (
+            <div class="lb-plan">
+              <p class="lb-plan__lead">Bring your logo to life, without After Effects.</p>
+              <section class="lb-kind">
+                <header>
+                  <h3>One logo, four styles</h3>
+                  <span class="lb-tier">{TIER.premium}</span>
+                  <p>This is my own logo, animated in code. Pick a style to compare them.</p>
+                </header>
+                <div class="lb-logo">
+                  <video class="lb-kind__wide" src="/lab/logo/construct.mp4" poster="/lab/logo/poster.jpg" muted loop playsinline preload="none" data-auto data-lb-logo aria-label="Logo animation preview"></video>
+                  <div class="lb-actions" role="group" aria-label="Animation style">
+                    {logoStyles.map((l, i) => <button type="button" class="lb-btn" data-logo-style={l.id} aria-pressed={String(i === 0)}>{l.name}</button>)}
+                  </div>
+                </div>
+              </section>
+              <section class="lb-kind">
+                <header>
+                  <h3>How it will work</h3>
+                  <p>This is the plan. The maker isn't built yet.</p>
+                </header>
+                <ol>
+                  <li><b>Drop in your logo</b><span>An SVG works best, because each part can move on its own.</span></li>
+                  <li><b>Pick a style</b><span>Set the speed, the background and your brand colors.</span></li>
+                  <li><b>Export the clip</b><span>For video intros, end cards, loading screens and profiles.</span></li>
+                </ol>
+              </section>
+            </div>
+          )}
+
+          {c.id === 'skills' && (
+            <div class="lb-skills">
+              <ul class="lb-list">
+                {skills.map((k) => (
+                  <li class="lb-skill lb-item--open" data-lb-item={k.id} data-name={k.title} data-kind={k.command}>
+                    <p class="lb-skill__top"><code>{k.command}</code><span class={`lb-tier lb-tier--${k.tier}`}>{TIER[k.tier]}</span></p>
+                    <h3><button type="button" class="lb-open">{k.title}</button></h3>
+                    <p>{k.text}</p>
+                    <span class="lb-skill__go" aria-hidden="true">See the demo →</span>
+                  </li>
+                ))}
+              </ul>
+              <section class="lb-more">
+                <h3>Skills I use from other people</h3>
+                <p>All free. Each one passed my own security check on the day I installed it. They get updated, so check again before you install.</p>
+                {(['Design', 'Motion', 'Content'] as const).map((g) => (
+                  <Fragment>
+                    <h4>{g}</h4>
+                    <ul class="lb-links">
+                      {curated.filter((k) => k.group === g).map((k) => (
+                        <li class="lb-link">
+                          <a href={`https://github.com/${k.repo}`} target="_blank" rel="noopener"><b>{k.name}</b> <span aria-hidden="true">↗</span></a>
+                          <p>{k.text}</p>
+                          <small>By {k.by} · {k.license}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  </Fragment>
+                ))}
+              </section>
+              <div class="lb-install">
+                <h3>How to install a skill</h3>
+                <ol>
+                  <li>Unzip it into <code>~/.claude/skills/</code> (on Windows, <code>C:\Users\you\.claude\skills\</code>).</li>
+                  <li>Restart Claude Code.</li>
+                  <li>Type its command, like <code>/handoff</code>.</li>
+                </ol>
+              </div>
+            </div>
+          )}
+
+          {c.access && <p class="lb-access">{c.access}</p>}
+          {(c.id === 'effects' || c.id === 'prompts') && <p class="lb-empty" data-lb-empty hidden>Nothing matches. Try another word.</p>}
+        </div>
+
+        {(c.id === 'effects' || c.id === 'templates') && (
+          <div class="lb-detail" data-lb-detail hidden>
+            <div class="lb-detail__view">
+              {c.id === 'effects'
+                ? <div class="lb-stage" data-fit data-slot></div>
+                : <div class="lb-frame" data-frame data-width="1920" data-slot></div>}
+            </div>
+            <div class="lb-detail__side">
+              <p class="lb-detail__text" data-d="text"></p>
+              <div class="lb-actions">
+                {c.id === 'effects' ? (
+                  <Fragment>
+                    <button type="button" class="lb-btn lb-btn--acc" data-d="copy" data-copy="">Copy prompt</button>
+                    <button type="button" class="lb-btn" data-d="code" data-copy="" data-member={gated}>Copy code</button>
+                  </Fragment>
+                ) : (
+                  <Fragment>
+                    <button type="button" class="lb-btn lb-btn--acc" data-d="copy" data-copy="">Copy prompt</button>
+                    <a class="lb-btn" data-d="file" download data-member={gated}>Download code (.zip)</a>
+                    <button type="button" class="lb-btn" data-lb-effect>Turn effect off</button>
+                    <button type="button" class="lb-btn" data-lb-replay>Replay</button>
+                    <button type="button" class="lb-btn" data-lb-full>Full screen</button>
+                  </Fragment>
+                )}
+              </div>
+              <pre class="lb-text" data-d="prompt" tabindex="0" aria-label="Prompt text"></pre>
+            </div>
+          </div>
+        )}
+
+        {c.id === 'tools' && (
+          <div class="lb-detail lb-detail--tool" data-lb-detail hidden><div class="lb-toolframe" data-slot></div></div>
+        )}
+
+        {c.id === 'skills' && (
+          <div class="lb-detail lb-detail--skill" data-lb-detail hidden>
+            {skills.map((k) => (
+              <article class="lb-about" data-skill={k.id} hidden>
+                <figure>
+                  {'video' in k.demo && <video src={k.demo.video} poster={k.demo.poster} muted loop playsinline preload="none" data-auto aria-label={k.demo.label}></video>}
+                  {'template' in k.demo && (
+                    <div class="lb-frame" data-frame data-width="1920"><iframe data-src={`/lab/templates/${k.demo.template}.html`} title={k.demo.label} scrolling="no" tabindex="-1"></iframe></div>
+                  )}
+                  {'text' in k.demo && <pre class="lb-term">{k.demo.text}</pre>}
+                  <figcaption>{k.demo.label}</figcaption>
+                </figure>
+                <div class="lb-detail__side">
+                  <p><span class={`lb-tier lb-tier--${k.tier}`}>{TIER[k.tier]}</span></p>
+                  <p class="lb-detail__text">{k.text}</p>
+                  <h3>{k.points.head}</h3>
+                  <ul class="lb-points">{k.points.items.map((p) => <li>{p}</li>)}</ul>
+                  {k.basedOn && <p class="lb-based">Built on <a href={k.basedOn.href} target="_blank" rel="noopener">{k.basedOn.name} ↗</a> ({k.basedOn.note})</p>}
+                  {k.file && <a class="lb-btn lb-btn--acc" href={k.file} download>Download .zip</a>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </dialog>
+  ))}
+
+  {gated && (
+    <dialog class="lb-auth" data-lb-auth aria-labelledby="lb-auth-h">
+      <button type="button" class="lb-btn lb-btn--x" data-auth-close aria-label="Close">✕</button>
+      <div data-auth-view="in">
+        <h2 id="lb-auth-h">Get the code, free</h2>
+        <p class="lb-auth__why">A free account unlocks the code of every effect and every template download. No password to remember.</p>
+        {auth.google && <button type="button" class="lb-btn lb-auth__google" data-auth-google>Continue with Google</button>}
+        {auth.email && (
+          <Fragment>
+            <form method="dialog" data-auth-form="email">
+              <label for="lb-auth-email">Email</label>
+              <input id="lb-auth-email" name="email" type="email" autocomplete="email" required maxlength="254" />
+              <button type="submit" class="lb-btn lb-btn--acc">Email me a code</button>
+            </form>
+            <form method="dialog" data-auth-form="code" hidden>
+              <label for="lb-auth-code">Code sent to <b data-auth-to></b></label>
+              <input id="lb-auth-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required />
+              <button type="submit" class="lb-btn lb-btn--acc">Sign in</button>
+              <button type="button" class="lb-btn" data-auth-restart>Use another email</button>
+            </form>
+          </Fragment>
+        )}
+        <p class="lb-auth__small">I keep your email{auth.google && ', plus your name and photo if you use Google,'} to run your account. <a href="/lab/privacy/">Privacy</a></p>
+      </div>
+      <div data-auth-view="account" hidden>
+        <h2>You’re in</h2>
+        <p class="lb-auth__why">Signed in as <b data-auth-email></b>. Every effect’s code and every template download is open to you.</p>
+        <p class="lb-auth__why">Premium tools aren’t out yet.</p>
+        <button type="button" class="lb-btn" data-auth-out>Sign out</button>
+      </div>
+      <p class="lb-auth__msg" data-auth-msg role="status"></p>
+    </dialog>
+  )}
+
+  <div class="lb-switch" role="group" aria-label="Choose a look">
+    {looks.map((l) => (
+      <button type="button" data-look={l.n} aria-pressed="false" aria-label={`${l.name} look`}><i class={`lb-swatch lb-swatch--${l.id}`}></i><span>{l.name}</span></button>
+    ))}
+  </div>
+</section>
+
+<script>
+  const root = document.documentElement;
+  const el = document.querySelector<HTMLElement>('[data-lb]');
+
+  if (el) {
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>('[data-look]')];
+    const mark = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.look === root.getAttribute('data-demo'))));
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        const set = () => {
+          root.setAttribute('data-demo', b.dataset.look!);
+          mark();
+        };
+        try {
+          localStorage.setItem('lab-look', b.dataset.look!);
+        } catch {}
+        // A shared ?look= link must not win over the visitor's own pick on reload
+        const url = new URL(location.href);
+        url.searchParams.delete('look');
+        url.searchParams.delete('demo');
+        history.replaceState(history.state, '', url);
+        if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(set);
+        else set();
+      }),
+    );
+    mark();
+    const { mountBento } = await import('../../scripts/lab-bento');
+    mountBento(el);
+  }
+</script>
+
+<style is:global>
+  .lb [hidden] { display: none !important; }
+
+  /* ---------- shared structure ---------- */
+  .lb {
+    --bg2: var(--bg);
+    --ink: var(--black);
+    --mute: var(--gray);
+    --card: #f4f6f5;
+    --line: rgb(20 25 24 / 0.12);
+    --acc: var(--green);
+    --r: calc(20 * var(--px));
+    min-height: 100svh;
+    padding: calc(28 * var(--px)) var(--gutter) calc(130 * var(--px));
+    background: var(--bg2);
+    color: var(--ink);
+  }
+  .lb button, .lb input { font: inherit; color: inherit; }
+  .lb ul { list-style: none; margin: 0; padding: 0; }
+  .lb h1, .lb h2, .lb h3, .lb p { margin: 0; }
+
+  .lb-head { display: grid; gap: 10px; margin-bottom: calc(32 * var(--px)); }
+  .lb-title { font-size: calc(64 * var(--px)); line-height: 0.95; font-weight: 800; letter-spacing: -0.03em; }
+  .lb-title .serif-italic { font-weight: 500; }
+  .lb-sub { color: var(--mute); max-width: 44em; }
+  .lb-aside { display: contents; }
+  .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 26px; }
+  .lb-brand { display: flex; align-items: center; gap: 9px; color: inherit; font-size: 15px; font-weight: 700; line-height: 1.1; text-decoration: none; }
+  .lb-brand img { width: 38px; height: 38px; }
+  .lb-brand:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
+  .lb .lb-home { border-color: currentColor; }
+  .lb .lb-home:hover { background: var(--ink); color: var(--bg2); }
+
+  .lb-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 210px; gap: 12px; }
+  .lb-card {
+    position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+    padding: 0; text-align: left; cursor: pointer; border: 1px solid var(--line); border-radius: var(--r);
+    background: var(--card); isolation: isolate;
+    transition: transform 0.45s cubic-bezier(.16,1,.3,1), box-shadow 0.45s ease, border-color 0.3s ease;
+  }
+  .lb-card:focus-visible, .lb-btn:focus-visible, .lb-tool:focus-visible, .lb-switch button:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .lb-card--effects, .lb-card--templates { grid-column: span 2; grid-row: span 2; }
+  .lb-card--maker, .lb-card--logo { grid-column: span 2; }
+  .lb-card--maker { grid-row: span 2; }
+  .lb-card--skills { grid-column: span 2; }
+
+  .lb-media { position: relative; flex: 1; min-height: 0; display: block; overflow: hidden; }
+  .lb-info { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: end; padding: 14px 16px 16px; }
+  .lb-info > span { min-width: 0; }
+  .lb-index { display: none; }
+  .lb-name { grid-column: 1; font-weight: 800; font-size: calc(26 * var(--px)); line-height: 1.05; letter-spacing: -0.02em; }
+  .lb-note { grid-column: 1 / -1; display: none; color: var(--mute); font-size: var(--fs-sm); }
+  .lb-count { grid-column: 1; font-size: var(--fs-sm); color: var(--mute); }
+  .lb-count b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .lb-go { grid-column: 2; grid-row: 1 / span 3; align-self: end; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); transition: background-color 0.3s, color 0.3s, rotate 0.45s cubic-bezier(.16,1,.3,1); }
+  .lb-card:hover .lb-go { background: var(--acc); border-color: var(--acc); color: #06210c; rotate: 45deg; }
+
+  /* previews */
+  .lb-fx, .lb-fit, .lb-fan, .lb-term, .lb-icons, .lb-reel { display: block; }
+  .lb-fx, .lb-fan, .lb-term, .lb-icons, .lb-reel { position: absolute; inset: 0; }
+  .lb .lb-fit { position: absolute; left: 50%; top: 50%; width: 320px; height: 240px; transform: translate(-50%, -50%) scale(var(--k, 1)); }
+  .lb .lb-fit .ui-stage { display: grid; }
+
+  .lb-fan img { position: absolute; top: 14%; left: 22%; width: 56%; height: 78%; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 34px rgb(0 0 0 / 0.22); transition: transform 0.6s cubic-bezier(.16,1,.3,1); }
+  .lb-fan img:nth-child(1) { transform: translateX(-30%) rotate(-8deg) scale(0.9); }
+  .lb-fan img:nth-child(2) { transform: translateX(30%) rotate(8deg) scale(0.9); }
+  .lb-card:hover .lb-fan img:nth-child(1) { transform: translateX(-52%) rotate(-12deg) scale(0.92); }
+  .lb-card:hover .lb-fan img:nth-child(2) { transform: translateX(52%) rotate(12deg) scale(0.92); }
+  .lb-card:hover .lb-fan img:nth-child(3) { transform: translateY(-5%) scale(1.04); }
+
+  .lb-term { inset: 14px 14px 0; padding: 12px 14px; border-radius: 12px 12px 0 0; background: #141918; color: #cfe9d4; overflow: hidden; }
+  .lb-term__dots { display: flex; gap: 5px; margin-bottom: 10px; }
+  .lb-term__dots i { width: 7px; height: 7px; border-radius: 50%; background: #46504c; }
+  .lb-term__text { display: block; font: 500 12px/1.6 ui-monospace, Consolas, monospace; -webkit-mask-image: linear-gradient(#000 40%, transparent 95%); mask-image: linear-gradient(#000 40%, transparent 95%); transition: translate 2.4s ease; }
+  .lb-card:hover .lb-term__text { translate: 0 -34px; }
+
+  .lb-icons { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px; }
+  .lb-icons i, .lb-tool i { display: grid; place-items: center; min-height: 0; border-radius: 12px; font: 800 11px var(--font-sans); background: var(--bg); color: var(--black); transition: translate 0.4s cubic-bezier(.16,1,.3,1); }
+  .lb-card:hover .lb-icons i:nth-child(odd) { translate: 0 -5px; }
+  .lb-card:hover .lb-icons i:nth-child(even) { translate: 0 5px; }
+
+  .lb-maker { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 14px; background: #141918; }
+  .lb-maker video { width: 100%; aspect-ratio: 16 / 9; min-height: 0; object-fit: cover; border-radius: 8px; }
+  .lb-maker__line { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .lb-maker__line img { width: 100%; height: 34px; object-fit: cover; border-radius: 4px; }
+  .lb-maker__line i { position: absolute; top: -5px; bottom: -5px; left: 0; width: 2px; background: #35e05a; animation: lb-playhead 8s linear infinite; }
+  @keyframes lb-playhead { to { left: 100%; } }
+  .lb-cmds { position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: center; padding: 16px; }
+  .lb-cmds code, .lb-skill code, .lb-install code { font: 600 13px ui-monospace, Consolas, monospace; }
+  .lb-cmds code { padding: 9px 13px; border-radius: 10px; background: #141918; color: #cfe9d4; transition: translate 0.4s cubic-bezier(.16,1,.3,1); }
+  .lb-card:hover .lb-cmds code:nth-child(odd) { translate: 5px 0; }
+  .lb-card:hover .lb-cmds code:nth-child(even) { translate: -5px 0; }
+
+  .lb-reel { background: #f3f5f4; }
+  .lb-reel video { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- modal ---------- */
+  .lb-modal { width: min(1280px, calc(100vw - 24px)); height: min(860px, calc(100svh - 24px)); max-width: none; max-height: none; padding: 0; border: 1px solid var(--line); border-radius: calc(var(--r) + 4px); background: var(--bg2); color: var(--ink); overflow: hidden; }
+  .lb-modal:focus { outline: none; }
+  .lb-modal::backdrop { background: rgb(10 14 13 / 0.55); backdrop-filter: blur(10px); }
+  .lb-modal__in { display: flex; flex-direction: column; height: 100%; }
+  .lb-modal__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .lb-modal__head h2 { font-size: 30px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; }
+  .lb-modal__head p { font-size: var(--fs-sm); color: var(--mute); margin-top: 6px; }
+  .lb-modal__tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lb-modal__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
+  .lb-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; font-size: 13px !important; font-weight: 700 !important; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .lb-btn:hover { border-color: currentColor; }
+  .lb-btn--acc { background: var(--acc); border-color: var(--acc); color: #06210c !important; }
+  .lb-btn--x { width: 34px; padding: 0; }
+  .lb-search { min-height: 34px; width: 200px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+
+  .lb-list { display: grid; gap: 18px; align-content: start; }
+  .lb-list [hidden] { display: none; }
+  .lb-list--fx, .lb-list--reels { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .lb-list--tpl { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .lb-item { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .lb-item h3, .lb-tool h3 { font-size: 16px; font-weight: 700; }
+  .lb-item h3 span { font-weight: 400; color: var(--mute); }
+  .lb-item p, .lb-tool p { font-size: 13px; color: var(--mute); }
+  .lb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .lb-stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: #eef2f1; color: var(--black); }
+  .lb-frame { position: relative; aspect-ratio: 1000 / 1000; overflow: hidden; border-radius: 14px; background: var(--card); }
+  .lb-frame iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1920px; border: 0; transform-origin: 0 0; transform: scale(var(--k, 0.2)); pointer-events: none; }
+  .lb-frame--tall iframe { width: 1000px; height: 1300px; }
+  .lb-frame:not(.lb-frame--tall) { aspect-ratio: 1920 / 980; }
+  .lb-frame:not(.lb-frame--tall) iframe { height: 980px; }
+  .lb-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: #000; cursor: pointer; }
+  .lb-video img, .lb-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lb-video video { opacity: 0; transition: opacity 0.3s; }
+  .lb-item[data-reel]:hover video { opacity: 1; }
+
+  .lb-list--rows { gap: 0; }
+  .lb-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+
+  /* open an item: the whole tile is clickable, its name is the real button */
+  .lb-item--open { cursor: pointer; }
+  .lb-open, .lb-pick { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .lb-item--open:hover .lb-open { text-decoration: underline; text-underline-offset: 3px; }
+  .lb-open:focus-visible, .lb-pick:focus-visible, .lb-pills button:focus-visible, .lb-text:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .lb-empty { padding: 40px 0; text-align: center; color: var(--mute); }
+  .lb-modal__lead { display: flex; align-items: center; gap: 16px; min-width: 0; }
+
+  @media (max-width: 1023px) {
+    .lb-modal__lead { flex: 1; }
+    .lb-modal__tools { display: contents; }
+    .lb-search { order: 2; width: 100%; }
+    .lb-row { scroll-margin-top: 260px; }
+  }
+
+  .lb-pills { flex: none; display: flex; gap: 6px; padding: 12px 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+  .lb-pills button { flex: none; min-height: 34px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .lb-pills b { font-weight: 500; opacity: 0.6; font-variant-numeric: tabular-nums; }
+  .lb-pills button:hover { border-color: currentColor; }
+  .lb-pills button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg2); }
+
+  .lb-text { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--card); font: 500 12.5px/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; }
+
+  /* detail: one item, large, inside the same modal */
+  .lb-detail { flex: 1; min-height: 0; display: grid; gap: 18px; align-content: start; padding: 20px; overflow-y: auto; overscroll-behavior: contain; }
+  .lb-detail__view { container-type: inline-size; }
+  .lb-detail__view .lb-stage { width: 100%; }
+  .lb-detail__view .lb-frame { --ar: 1.9592; aspect-ratio: var(--ar); width: min(100cqw, 58svh * var(--ar)); margin-inline: auto; }
+  .lb-detail__view .lb-frame--tall { --ar: 0.7692; }
+  .lb-detail__view .lb-frame iframe { pointer-events: auto; }
+  .lb-detail__side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .lb-detail__text { font-size: 18px; line-height: 1.4; }
+
+  /* prompts: the list, and what the picked one makes */
+  .lb-prompts { display: grid; gap: 14px; }
+  .lb-pick { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .lb-pick b { font-size: 16px; font-weight: 700; }
+  .lb-pick span { font-size: 13px; color: var(--mute); }
+  .lb-row[aria-current] { box-shadow: inset 3px 0 0 var(--acc); padding-left: 14px; }
+  .lb-preview { order: -1; position: sticky; top: -20px; z-index: 2; display: grid; grid-template-columns: 150px 1fr; gap: 12px; margin: -20px -20px 0; padding: 14px 20px; background: var(--bg2); border-bottom: 1px solid var(--line); }
+  .lb-preview .lb-stage:has(.lb-frame) { aspect-ratio: auto; }
+  .lb-preview__meta { display: grid; gap: 4px; align-content: start; justify-items: start; }
+  .lb-preview__meta h3 { font-size: 17px; font-weight: 700; line-height: 1.15; }
+  .lb-preview__meta p { font-size: 13px; color: var(--mute); }
+  .lb-preview__meta .lb-btn { margin-top: 6px; }
+  .lb-preview .lb-text { grid-column: 1 / -1; max-height: 92px; }
+  /* accounts */
+  .lb-top__links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .lb:not([data-signed-in]) [data-member]::before { content: ''; width: 9px; height: 11px; margin-right: 7px; background: currentColor; clip-path: polygon(0 42%, 14% 42%, 14% 18%, 32% 0, 68% 0, 86% 18%, 86% 42%, 100% 42%, 100% 100%, 0 100%, 0 42%, 32% 42%, 68% 42%, 68% 24%, 60% 15%, 40% 15%, 32% 24%, 32% 42%, 0 42%); }
+  .lb-auth { width: min(420px, calc(100vw - 24px)); max-height: calc(100svh - 24px); padding: 28px 26px 24px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg2); color: var(--ink); overflow-y: auto; }
+  .lb-auth::backdrop { background: rgb(10 14 13 / 0.6); backdrop-filter: blur(8px); }
+  .lb-auth > .lb-btn--x { position: absolute; top: 16px; right: 16px; }
+  .lb-auth [data-auth-view]:not([hidden]) { display: grid; gap: 14px; justify-items: start; }
+  .lb-auth h2 { max-width: 11em; font-size: 28px; line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; }
+  .lb-auth__why { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+  .lb-auth form:not([hidden]) { display: grid; gap: 8px; width: 100%; }
+  .lb-auth label { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .lb-auth input { width: 100%; min-height: 46px; padding: 8px 14px; border: 1px solid var(--mute); border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px; }
+  .lb-auth input:focus-visible, .lb-auth a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .lb-auth input[name='code'] { font-size: 22px; font-weight: 700; letter-spacing: 0.28em; }
+  .lb-auth form .lb-btn, .lb-auth__google { width: 100%; min-height: 44px; }
+  .lb-auth .lb-btn:disabled { opacity: 0.55; cursor: default; }
+  .lb-auth__small { font-size: 12.5px; line-height: 1.4; color: var(--mute); }
+  .lb-auth__msg { margin-top: 12px; font-size: 14px; font-weight: 600; }
+  .lb-auth__msg:empty { display: none; }
+  .lb-access { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
+  .lb-how { flex: none; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+  .lb-how summary { font-size: 14px; font-weight: 700; cursor: pointer; }
+  .lb-how video { display: block; width: 100%; max-height: 46svh; margin-top: 10px; border-radius: 12px; background: #000; }
+
+  .lb-skills { display: grid; gap: 24px; }
+  .lb-skill { display: grid; gap: 8px; align-content: start; justify-items: start; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .lb-skill h3 { font-size: 20px; font-weight: 700; line-height: 1.15; }
+  .lb-skill > p:not(.lb-skill__top) { font-size: 14px; color: var(--mute); }
+  .lb-skill__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; width: 100%; margin-bottom: 14px !important; }
+  .lb-skill .lb-btn { margin-top: 8px; }
+  .lb-tier { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .lb-tier--free { background: var(--ink); border-color: var(--ink); color: var(--bg2); }
+  .lb-install h3 { font-size: 16px; font-weight: 700; }
+  .lb-install ol { list-style: decimal; margin: 8px 0 0; padding-left: 1.3em; display: grid; gap: 6px; font-size: 14px; }
+
+  .lb-plan { display: grid; gap: 24px; }
+  .lb-plan__lead { max-width: 18em; font-size: clamp(24px, 3vw, 38px); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
+  .lb-plan ol { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .lb-plan ol li { display: grid; gap: 4px; align-content: start; padding-top: 12px; border-top: 2px solid var(--ink); }
+  .lb-plan ol b { font-size: 17px; }
+  .lb-plan ol span { font-size: 14px; color: var(--mute); }
+  .lb-kind { display: grid; gap: 16px; align-items: start; padding-top: 20px; border-top: 1px solid var(--line); }
+  .lb-kind header { display: grid; gap: 8px; justify-items: start; }
+  .lb-kind h3 { font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+  .lb-kind header p { font-size: 14px; color: var(--mute); }
+  .lb-kind h4 { margin: 0; font-size: 14px; font-weight: 600; }
+  .lb-kind .lb-list--reels { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .lb-vertical { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 14px; }
+  .lb-vertical figure { display: grid; gap: 8px; margin: 0; }
+  .lb-vertical video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 14px; background: #000; }
+  .lb-vertical figcaption { font-size: 14px; font-weight: 600; }
+  .lb-kind__wide { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: #000; }
+  .lb-logo { display: grid; gap: 10px; }
+  .lb-logo .lb-btn[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg2); }
+
+  .lb-arrows { display: none; }
+  .lb-private { margin-bottom: 14px; font-size: 12px; opacity: 0.75; }
+  .lb-private a { margin-left: 8px; color: inherit; }
+
+  .lb-more { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .lb-skills .lb-more { margin-top: 0; }
+  .lb-more h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .lb-more h4 { margin: 22px 0 0; font-size: 15px; font-weight: 700; }
+  .lb-more > p { max-width: 46em; margin-top: 6px; font-size: 14px; color: var(--mute); }
+  .lb-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 24px; }
+  .lb .lb-links { margin-top: 12px; }
+  .lb-link { display: grid; gap: 3px; align-content: start; justify-items: start; padding: 12px 0 14px; border-top: 1px solid var(--line); }
+  .lb-link a { color: inherit; font-size: 15px; text-decoration: none; }
+  .lb-link a:hover b, .lb-based a { text-decoration: underline; text-underline-offset: 3px; }
+  .lb-link a:focus-visible, .lb-based a:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .lb-link p, .lb-link small { font-size: 13px; color: var(--mute); }
+  .lb-link .lb-btn { margin-top: 6px; }
+
+  .lb-detail.lb-detail--tool { padding: 0; align-content: stretch; overflow: hidden; }
+  .lb-toolframe { height: 100%; }
+  .lb-toolframe iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .lb-about { display: grid; gap: 20px; }
+  .lb-about figure { margin: 0; min-width: 0; }
+  .lb-about figure video { display: block; width: 100%; border-radius: 14px; background: #000; }
+  .lb-about figcaption { margin-top: 10px; font-size: 13px; color: var(--mute); }
+  .lb-about pre.lb-term { position: static; margin: 0; padding: 22px 24px; border-radius: 14px; font: 500 14px/1.65 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  .lb-about h3 { font-size: 16px; font-weight: 700; }
+  .lb-about .lb-detail__side { justify-items: start; }
+  .lb-points { display: grid; gap: 10px; }
+  .lb-points li { padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+  .lb-based { font-size: 13px; color: var(--mute); }
+  .lb-based a { color: inherit; }
+  .lb-skill__go { margin-top: 6px; font-size: 13px; font-weight: 700; }
+
+  .lb-list--tools { grid-template-columns: repeat(auto-fill, minmax(min(230px, 45%), 1fr)); gap: 12px; }
+  .lb-tool { display: grid; gap: 6px; height: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: inherit; text-decoration: none; }
+  .lb-tool:hover { border-color: var(--acc); }
+  .lb-tool i { width: 48px; height: 48px; font-style: normal; margin-bottom: 18px; }
+  /* look switcher: a swatch per look, the picked one spelled out on phones */
+  .lb-switch { position: fixed; z-index: 40; left: 50%; bottom: 14px; translate: -50% 0; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: #141918; color: #e1e8e8; box-shadow: 0 10px 30px rgb(0 0 0 / 0.35); }
+  .lb-switch button { display: flex; gap: 8px; align-items: center; min-width: 40px; min-height: 40px; justify-content: center; padding: 4px 11px; border: 0; border-radius: 999px; background: none; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .lb-switch button:hover { background: rgb(255 255 255 / 0.1); }
+  .lb-switch button[aria-pressed='true'] { background: #e1e8e8; color: #141918; }
+  .lb-switch button:not([aria-pressed='true']) span { display: none; }
+  .lb-swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(128 128 128 / 0.6); }
+  .lb-swatch--gallery { background: linear-gradient(135deg, #f4f6f5 50%, #0fb12a 50%); }
+  .lb-swatch--night { background: linear-gradient(135deg, #090b0b 50%, #35e05a 50%); }
+  .lb-swatch--mat { background: linear-gradient(135deg, #24493c 50%, #f4f1e6 50%); }
+  .lb-swatch--blocks { background: linear-gradient(135deg, #ff5a1f 50%, #2343ff 50%); }
+  .lb-swatch--folders { background: linear-gradient(135deg, #c96f4a 50%, #6f8f6a 50%); }
+
+  @media (min-width: 1024px) {
+    /* One screen tall; the cards run sideways in two rows */
+    .lb { display: flex; flex-direction: column; height: 100svh; min-height: 600px; padding: calc(30 * var(--px)) 0 76px; }
+    .lb-head { flex: none; grid-template-columns: auto 1fr; align-items: end; gap: calc(60 * var(--px)); margin: 0; padding-inline: var(--gutter); }
+    .lb-private { flex: none; margin: 8px 0 0; padding-inline: var(--gutter); }
+    .lb-aside { display: grid; grid-template-columns: 1fr auto; justify-items: end; align-items: center; gap: 10px 18px; }
+    .lb-top { flex: none; margin: 0 0 calc(22 * var(--px)); padding-inline: var(--gutter); }
+    .lb-sub { max-width: none; text-align: right; }
+    .lb-arrows { display: flex; gap: 6px; }
+    .lb-arrows .lb-btn { width: 38px; min-height: 38px; padding: 0; border-color: currentColor; }
+    .lb-arrows .lb-btn:disabled { opacity: 0.35; cursor: default; }
+    .lb-title { font-size: calc(104 * var(--px)); }
+    .lb-grid {
+      flex: 1; min-height: 0; max-height: calc(980 * var(--px));
+      grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-template-columns: repeat(20, calc(134 * var(--px)));
+      gap: calc(18 * var(--px)); padding: 34px var(--gutter) 26px;
+      overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab;
+    }
+    .lb-grid::-webkit-scrollbar { display: none; }
+    .lb-grid.is-dragging { cursor: grabbing; user-select: none; }
+    .lb-grid.is-dragging .lb-card { pointer-events: none; }
+    .lb-card--effects { grid-area: 1 / 1 / span 2 / span 5; }
+    .lb-card--templates { grid-area: 1 / 6 / span 1 / span 6; }
+    .lb-card--prompts { grid-area: 2 / 6 / span 1 / span 3; }
+    .lb-card--tools { grid-area: 2 / 9 / span 1 / span 3; }
+    .lb-card--maker { grid-area: 1 / 12 / span 2 / span 4; }
+    .lb-card--skills { grid-area: 1 / 16 / span 1 / span 5; }
+    .lb-card--logo { grid-area: 2 / 16 / span 1 / span 5; }
+    .lb-skills .lb-list { grid-template-columns: repeat(3, 1fr); }
+    .lb-plan ol { grid-template-columns: repeat(3, 1fr); }
+    .lb-kind { grid-template-columns: 260px minmax(0, 1fr); gap: 32px; }
+    .lb-detail.lb-detail--tool, .lb-detail.lb-detail--skill { grid-template-columns: minmax(0, 1fr); }
+    .lb-about { grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; }
+    .lb-name { font-size: calc(36 * var(--px)); }
+    .lb-card--effects .lb-name { font-size: calc(64 * var(--px)); }
+    .lb-card--effects .lb-note { display: block; }
+    .lb-card--templates { flex-direction: row-reverse; }
+    .lb-card--templates .lb-info { width: 42%; align-self: stretch; align-content: end; }
+    .lb-card--templates .lb-note { display: block; margin-bottom: 8px; }
+    .lb-switch button:not([aria-pressed='true']) span { display: inline; }
+    .lb-pills { flex-wrap: wrap; }
+    .lb-detail { grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-content: stretch; }
+    .lb-detail__view { container-type: size; display: grid; place-items: center; min-height: 380px; }
+    .lb-detail__view .lb-stage { width: min(100cqw, 100cqh * 4 / 3); }
+    .lb-detail__view .lb-frame { width: min(100cqw, 100cqh * var(--ar)); }
+    .lb-detail__side { overflow-y: auto; padding: 3px; }
+    .lb-prompts { grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 32px; align-items: start; }
+    .lb-preview { order: 0; top: 0; grid-template-columns: 1fr; margin: 0; padding: 0; border: 0; }
+    .lb-preview .lb-text { max-height: max(120px, 100svh - 620px); }
+  }
+
+  /* =============== 1 · Gallery: the site's own voice, big serif names =============== */
+  html[data-demo='1'] .lb-card:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -24px rgb(20 40 30 / 0.35); }
+  html[data-demo='1'] .lb-name { font-family: var(--font-serif); font-style: italic; font-weight: 600; }
+  html[data-demo='1'] .lb-modal__head h2, html[data-demo='1'] .lb-title .lb-title__name { font-family: var(--font-serif); font-style: italic; font-weight: 700; }
+  html[data-demo='1'] .lb-media { margin: 8px 8px 0; border-radius: calc(var(--r) - 6px); background: var(--bg); }
+  html[data-demo='1'] .lb-card--templates .lb-media { margin: 8px; }
+  html[data-demo='1'] .lb-icons i { background: #fff; }
+
+  /* =============== 2 · Night: dark console, a light follows the cursor =============== */
+  html[data-demo='2'], html[data-demo='2'] body { background: #090b0b; }
+  html[data-demo='2'] .lb { --bg2: #090b0b; --ink: #e9efed; --mute: #8d9692; --card: #101413; --line: rgb(255 255 255 / 0.09); --acc: #35e05a; --r: 14px; color-scheme: dark; }
+  html[data-demo='2'] .lb-title { text-transform: uppercase; }
+  html[data-demo='2'] .lb-title .serif-italic { text-transform: none; color: var(--acc); }
+  html[data-demo='2'] .lb-card::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; padding: 1px; opacity: 0; transition: opacity 0.3s;
+    background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), var(--acc), transparent 65%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  html[data-demo='2'] .lb-card::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 0.3s; background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(53 224 90 / 0.1), transparent 60%); }
+  html[data-demo='2'] .lb-card:hover::after, html[data-demo='2'] .lb-card:hover::before { opacity: 1; }
+  html[data-demo='2'] .lb-name { text-transform: uppercase; letter-spacing: 0.01em; font-weight: 700; }
+  html[data-demo='2'] .lb-count { font-family: ui-monospace, Consolas, monospace; }
+  html[data-demo='2'] .lb-count b { color: var(--acc); }
+  html[data-demo='2'] .lb-term { background: #060807; border: 1px solid var(--line); border-bottom: 0; }
+  html[data-demo='2'] .lb-icons i, html[data-demo='2'] .lb-tool i { background: #1a201e; color: var(--ink); }
+  html[data-demo='2'] .lb-fan img { filter: brightness(0.8) saturate(0.85); transition: transform 0.6s cubic-bezier(.16,1,.3,1), filter 0.4s; }
+  html[data-demo='2'] .lb-card:hover .lb-fan img { filter: none; }
+
+  /* =============== 3 · Cutting mat: the channel's paper collage =============== */
+  html[data-demo='3'], html[data-demo='3'] body { background: #24493c; }
+  html[data-demo='3'] .lb { --ink: #141918; --mute: #55605b; --card: #f4f1e6; --line: rgb(20 25 24 / 0.14); --r: 3px; color: #eef4f0;
+    background-color: #24493c;
+    background-image: linear-gradient(rgb(225 240 232 / 0.18) 1px, transparent 1px), linear-gradient(90deg, rgb(225 240 232 / 0.18) 1px, transparent 1px), linear-gradient(rgb(225 240 232 / 0.07) 1px, transparent 1px), linear-gradient(90deg, rgb(225 240 232 / 0.07) 1px, transparent 1px);
+    background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px; }
+  html[data-demo='3'] .lb-sub { color: rgb(238 244 240 / 0.75); }
+  html[data-demo='3'] .lb-title .serif-italic { display: inline-block; background: #e1e8e8; color: #141918; padding: 0 0.22em 0.08em; rotate: -3deg; font-weight: 700; }
+  html[data-demo='3'] .lb-title .lb-title__name { display: inline-block; background: #141918; padding: 0 0.22em 0.08em; rotate: 1.5deg; }
+  html[data-demo='3'] .lb-grid { gap: calc(30 * var(--px)); }
+  html[data-demo='3'] .lb-tier--free { color: #f4f1e6; }
+  html[data-demo='3'] .lb-card { color: var(--ink); overflow: visible; background: none; border: 0; filter: drop-shadow(0 3px 0 rgb(0 0 0 / 0.28)) drop-shadow(0 18px 22px rgb(0 0 0 / 0.35)); }
+  html[data-demo='3'] .lb-card::before { content: ''; position: absolute; inset: -4px; z-index: -1; background: var(--card);
+    clip-path: polygon(0 1%, 9% 0, 21% 1.2%, 37% 0.2%, 52% 1%, 68% 0, 83% 1.4%, 100% 0.3%, 99.4% 24%, 100% 52%, 99.2% 78%, 100% 99%, 86% 100%, 71% 98.8%, 55% 100%, 40% 98.6%, 24% 100%, 11% 98.9%, 0 100%, 0.7% 74%, 0 47%, 0.6% 23%); }
+  html[data-demo='3'] .lb-card:nth-child(odd) { rotate: -0.9deg; }
+  html[data-demo='3'] .lb-card:nth-child(even) { rotate: 0.8deg; }
+  html[data-demo='3'] .lb-card::after { content: ''; position: absolute; top: -13px; left: 50%; width: 92px; height: 24px; translate: -50% 0; rotate: -3deg; background: rgb(214 196 150 / 0.75); z-index: 3; }
+  html[data-demo='3'] .lb-card:hover { rotate: 0deg; transform: translateY(-8px) scale(1.012); z-index: 2; }
+  html[data-demo='3'] .lb-media { margin: 10px 10px 0; background: #dfe5e2; }
+  html[data-demo='3'] .lb-card--templates .lb-media { margin: 10px; }
+  html[data-demo='3'] .lb-name { justify-self: start; background: #141918; color: #e1e8e8; padding: 3px 12px 6px; rotate: -1.5deg; font-family: var(--font-serif); font-style: italic; font-weight: 700; }
+  html[data-demo='3'] .lb-go { border-color: #141918; }
+  html[data-demo='3'] .lb-modal { --bg2: #f4f1e6; --card: #fffdf6; color: var(--ink); border: 8px solid #fffdf6; }
+  html[data-demo='3'] .lb-modal__head h2 { font-family: var(--font-serif); font-style: italic; }
+
+  /* =============== 4 · Blocks: solid colour, giant numbers =============== */
+  html[data-demo='4'], html[data-demo='4'] body { background: #f1ede4; }
+  html[data-demo='4'] .lb { --bg2: #f1ede4; --r: calc(34 * var(--px)); --acc: #141918; --mute: #55564f; }
+  html[data-demo='4'] .lb-card { --mute: color-mix(in srgb, var(--on) 75%, transparent); --line: color-mix(in srgb, var(--on) 30%, transparent); background: var(--c); color: var(--on); border: 0; }
+  html[data-demo='4'] .lb-count b { color: var(--on); }
+  html[data-demo='4'] .lb-card--effects { --c: #ff5a1f; --on: #1a0a02; }
+  html[data-demo='4'] .lb-card--templates { --c: #2343ff; --on: #ffffff; }
+  html[data-demo='4'] .lb-card--prompts { --c: #c9f23d; --on: #16200a; }
+  html[data-demo='4'] .lb-card--tools { --c: #ffc4dd; --on: #3a0a20; }
+  html[data-demo='4'] .lb-card--maker { --c: #8b5cf6; --on: #12042e; }
+  html[data-demo='4'] .lb-card--skills { --c: #ffd23a; --on: #241a00; }
+  html[data-demo='4'] .lb-card--logo { --c: #141918; --on: #f1ede4; }
+  html[data-demo='4'] .lb-card:hover { transform: scale(1.025) rotate(-0.8deg); z-index: 2; }
+  html[data-demo='4'] .lb-card:active { transform: scale(0.98); }
+  html[data-demo='4'] .lb-card:hover .lb-go { background: var(--on); border-color: var(--on); color: var(--c); }
+  html[data-demo='4'] .lb-name { font-weight: 900; text-transform: uppercase; letter-spacing: -0.04em; }
+  html[data-demo='4'] .lb-title { font-weight: 900; letter-spacing: -0.05em; }
+  html[data-demo='4'] .lb-title .lb-title__name { text-transform: uppercase; }
+  html[data-demo='4'] .lb-media { margin: 14px 14px 0; border-radius: calc(var(--r) - 10px); }
+  html[data-demo='4'] .lb-card--templates .lb-media { margin: 14px; }
+  html[data-demo='4'] .lb-count b { display: block; font-size: calc(58 * var(--px)); line-height: 0.9; letter-spacing: -0.04em; }
+  html[data-demo='4'] .lb-icons i { border-radius: 99px; background: #fff; }
+  html[data-demo='4'] .lb-btn--acc { color: #f1ede4 !important; }
+
+  /* =============== 5 · Folders: previews tucked inside, they rise on hover =============== */
+  html[data-demo='5'], html[data-demo='5'] body { background: #d5dcda; }
+  html[data-demo='5'] .lb { --bg2: #d5dcda; --card: #f4f6f5; --r: calc(22 * var(--px)); }
+  html[data-demo='5'] .lb-grid { row-gap: calc(52 * var(--px)); padding-top: 38px; }
+  html[data-demo='5'] .lb-card { --f: #e9eeec; --fi: #141918; overflow: visible; border: 0; background: none; perspective: 900px; }
+  html[data-demo='5'] .lb-card--effects { --f: #141918; --fi: #eef4f1; }
+  html[data-demo='5'] .lb-card--templates { --f: #c96f4a; --fi: #1f0d05; }
+  html[data-demo='5'] .lb-card--prompts { --f: #6f8f6a; --fi: #071405; }
+  html[data-demo='5'] .lb-card--maker { --f: #d9b24c; --fi: #241a00; }
+  html[data-demo='5'] .lb-card--skills { --f: #8f7bb0; --fi: #120a20; }
+  html[data-demo='5'] .lb-cmds { align-content: start; }
+  html[data-demo='5'] .lb-card--logo { --f: #3d5a80; --fi: #f2f6ff; }
+  /* back of the folder + its tab */
+  html[data-demo='5'] .lb-card::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: 0 var(--r) var(--r) var(--r); background: color-mix(in srgb, var(--f) 72%, #000); }
+  html[data-demo='5'] .lb-card::after { content: ''; position: absolute; left: 0; bottom: calc(100% - 1px); width: 38%; height: 20px; z-index: -2; border-radius: 12px 12px 0 0; background: color-mix(in srgb, var(--f) 72%, #000); clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%); }
+  html[data-demo='5'] .lb-media { position: absolute; inset: 14px 18px 56px; border-radius: 10px; background: #fff; color: #141918; rotate: -1.2deg; box-shadow: 0 8px 20px rgb(0 0 0 / 0.2); transition: translate 0.55s cubic-bezier(.16,1,.3,1), rotate 0.55s cubic-bezier(.16,1,.3,1); }
+  /* front flap */
+  html[data-demo='5'] .lb-info { margin-top: auto; height: 48%; min-height: 96px; align-content: end; border-radius: var(--r); background: var(--f); color: var(--fi); transform-origin: 50% 100%; box-shadow: 0 -6px 18px rgb(0 0 0 / 0.14); transition: transform 0.55s cubic-bezier(.16,1,.3,1); --mute: color-mix(in srgb, var(--fi) 72%, transparent); --line: color-mix(in srgb, var(--fi) 30%, transparent); }
+  html[data-demo='5'] .lb-count b { color: var(--fi); }
+  html[data-demo='5'] .lb-card--templates { flex-direction: column; }
+  html[data-demo='5'] .lb-card--templates .lb-info { width: auto; align-self: stretch; }
+  html[data-demo='5'] .lb-card:hover .lb-media, html[data-demo='5'] .lb-card:focus-visible .lb-media { translate: 0 -20px; rotate: 0.8deg; }
+  html[data-demo='5'] .lb-card:hover .lb-info, html[data-demo='5'] .lb-card:focus-visible .lb-info { transform: rotateX(-16deg); }
+  html[data-demo='5'] .lb-term { inset: 0; border-radius: 10px; }
+  html[data-demo='5'] .lb-card .lb-note { display: none; }
+
+  @media (min-width: 1024px) {
+    html[data-demo='4'] .lb-card--templates .lb-count b { display: inline; }
+    html[data-demo='5'] .lb-card--effects .lb-info, html[data-demo='5'] .lb-card--maker .lb-info { height: 34%; }
+    html[data-demo='5'] .lb-card--effects .lb-media, html[data-demo='5'] .lb-card--maker .lb-media { bottom: 24%; }
+    html[data-demo='5'] .lb-card--effects .lb-note { display: block; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lb *, .lb *::before, .lb *::after { transition: none !important; }
+    .lb-maker__line i { animation: none; left: 30%; }
+  }
+</style>

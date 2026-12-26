@@ -1,0 +1,141 @@
+---
+// "From the reels": where visitors from the videos land. Separate from the Vault.
+import { getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReelsShell from '../../components/reels/ReelsShell.astro';
+import { reels } from '../../data/reels-page';
+import { isOut, releases, today } from '../../data/releases.mjs';
+
+const covers = import.meta.glob<{ default: ImageMetadata }>('../../assets/reels-page/*.webp', { eager: true });
+// Videos not posted yet show as scratch cards: a 24 px cover (so the sharp one never
+// reaches the page) plus one small clue (clue-<slug>.webp), no title, no link.
+const all = await Promise.all(
+  reels.map(async (r) => {
+    const soon = !isOut('reels', r.slug) || r.unlistedOn === today();
+    return {
+      ...r,
+      soon,
+      clue: soon && covers[`../../assets/reels-page/clue-${r.slug}.webp`]
+        ? (await getImage({ src: covers[`../../assets/reels-page/clue-${r.slug}.webp`].default, width: 320 })).src
+        : undefined,
+      // Its page is already built (it posts later today): the countdown ends in a link
+      href: soon && isOut('reels', r.slug) ? `/from-the-reels/${r.slug}/` : undefined,
+      until: `${releases.reels[r.slug]}T${r.time ?? '08:00'}:00+08:00`,
+      cover: (await getImage({ src: covers[`../../assets/reels-page/${r.slug}.webp`].default, width: soon ? 24 : 420 })).src,
+      date: new Date(`${releases.reels[r.slug]}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+    };
+  }),
+);
+// Newest first, as the sort button says on arrival
+const shown = [...all.filter((r) => !r.soon).sort((a, b) => releases.reels[b.slug].localeCompare(releases.reels[a.slug])), ...all.filter((r) => r.soon).reverse()];
+const categories = [...new Set(shown.map((r) => r.category))];
+---
+
+<BaseLayout title="From the reels — Jayson Alegarbes" description="Everything shown in my videos: prompts, code, color palettes and free tools." hideHeader>
+  <ReelsShell>
+    <h1><em>From the</em> reels</h1>
+    <div class="rp-filter" role="group" aria-label="Filter by category">
+      <button type="button" class="rp-btn" aria-pressed="true" data-cat="">All</button>
+      {categories.map((c) => <button type="button" class="rp-btn" aria-pressed="false" data-cat={c}>{c}</button>)}
+      <button type="button" class="rp-btn rp-sort" data-sort="new">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16m0 0-4-4m4 4 4-4M17 20V4m0 0-4 4m4-4 4 4" /></svg>
+        <span>Newest first</span>
+      </button>
+    </div>
+    <ul class="rp-shelf">
+      {shown.map((r) => (
+        <li data-kind={r.category} data-date={releases.reels[r.slug]} data-soon={r.soon ? '' : undefined} style={`--name: reel-${r.slug}`}>
+          {r.soon ? (
+            <div class="rp-card rp-soon">
+              <span class="rp-blur">
+                <img src={r.cover} alt="" width="420" height="747" loading="lazy" decoding="async" />
+                {r.clue && <span class="rp-clue"><img src={r.clue} alt="A small piece of the next video" width="320" height="320" loading="lazy" decoding="async" /><small>Your clue</small></span>}
+                <canvas data-scratch tabindex="0" role="button" aria-label={`Coming soon, ${r.date}. Scratch, or press Enter, to see a clue`}></canvas>
+              </span>
+              {r.kind === 'skill' && <span class="rp-tag">Free skill</span>}
+              <b>Drops {r.unlistedOn === today() ? 'tonight' : r.date}</b>
+              <span class="rp-clock" data-until={r.until} data-href={r.href}></span>
+              <small>{r.category}</small>
+            </div>
+          ) : (
+            <a class="rp-card" href={`/from-the-reels/${r.slug}/`}>
+              <img src={r.cover} alt="" width="420" height="747" loading="lazy" decoding="async" />
+              <span class="rp-tags">
+                <span class="rp-word">{r.word ?? 'Free tool'}</span>
+                {r.kind === 'skill' && <span class="rp-tag">Free skill</span>}
+              </span>
+              <b>{r.title}</b>
+              <small>{r.category} · {r.date}</small>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </ReelsShell>
+</BaseLayout>
+
+<script>
+  import { mountScratch } from '../../scripts/reels-scratch';
+  mountScratch(document.querySelector<HTMLElement>('.rp-shelf')!);
+
+  const shelf = document.querySelector<HTMLElement>('.rp-shelf')!;
+  const items = [...shelf.querySelectorAll<HTMLElement>(':scope > li')];
+  const pills = [...document.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+  const sort = document.querySelector<HTMLButtonElement>('[data-sort]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Cards glide to their new places; they only carry a name while they move
+  const move = (change: () => void) => {
+    if (!document.startViewTransition || still.matches) return change();
+    items.forEach((li) => (li.style.viewTransitionName = li.style.getPropertyValue('--name')));
+    document.startViewTransition(change).finished.finally(() => items.forEach((li) => (li.style.viewTransitionName = '')));
+  };
+
+  pills.forEach((p) =>
+    p.addEventListener('click', () =>
+      move(() => {
+        pills.forEach((b) => b.setAttribute('aria-pressed', String(b === p)));
+        items.forEach((li) => (li.hidden = !!p.dataset.cat && li.dataset.kind !== p.dataset.cat));
+      }),
+    ),
+  );
+
+  // By posting date. "Coming soon" cards stay at the end, the nearest first
+  sort.addEventListener('click', () =>
+    move(() => {
+      const way = sort.dataset.sort === 'new' ? 'old' : 'new';
+      sort.dataset.sort = way;
+      sort.querySelector('span')!.textContent = way === 'new' ? 'Newest first' : 'Oldest first';
+      const posted = items.filter((li) => !('soon' in li.dataset));
+      posted.sort((a, b) => (way === 'new' ? b : a).dataset.date!.localeCompare((way === 'new' ? a : b).dataset.date!));
+      shelf.append(...posted, ...items.filter((li) => 'soon' in li.dataset));
+    }),
+  );
+</script>
+
+<style>
+  .rp-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .rp-filter .rp-btn { border-color: var(--edge); }
+  .rp-sort { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+  .rp-sort svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rp-shelf { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(210px, calc(50% - 10px)), 1fr)); }
+  .rp-shelf :is(a, .rp-soon) { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; color: inherit; text-decoration: none; transition: transform 0.3s cubic-bezier(.16,1,.3,1);
+    transform: perspective(900px) rotateX(calc((0.5 - var(--py, 0.5)) * var(--fx-tilt, 8) * 1deg)) rotateY(calc((var(--px, 0.5) - 0.5) * var(--fx-tilt, 8) * 1deg)) translateY(var(--up, 0px)); }
+  .rp-shelf [style*='--px'] { --up: calc(var(--fx-lift, 6) * -1px); }
+  .rp-shelf img { width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px; }
+  .rp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rp-word { align-self: flex-start; background: #141918; color: #2fe04c; font-weight: 800; padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; }
+  .rp-shelf b { font-size: 1.05rem; line-height: 1.25; }
+  .rp-shelf small { opacity: 0.65; margin-top: auto; }
+  .rp-shelf .rp-soon { transform: none; user-select: none; }
+  .rp-blur { position: relative; display: block; overflow: hidden; border-radius: 10px; }
+  .rp-blur > img { display: block; filter: blur(14px) brightness(0.6); scale: 1.15; }
+  .rp-clue { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 66%; display: grid; justify-items: center; gap: 8px; }
+  .rp-clue img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 999px; filter: none; scale: 1; border: 3px solid #f4f1e6; }
+  .rp-shelf .rp-clue small { margin: 0; opacity: 1; color: #f4f1e6; font-weight: 800; }
+  .rp-blur canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; transition: opacity 0.6s; }
+  .rp-blur canvas.is-clear { opacity: 0; pointer-events: none; }
+  .rp-clock :global(a) { color: inherit; }
+  .rp-clock { font: 800 1.15rem/1 'Archivo Variable', sans-serif; font-variant-numeric: tabular-nums; min-height: 1em; }
+  @media (prefers-reduced-motion: reduce) { .rp-shelf :is(a, .rp-soon) { transition: none; transform: none; } }
+</style>
