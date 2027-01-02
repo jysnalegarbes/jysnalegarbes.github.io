@@ -1,0 +1,518 @@
+---
+/*
+  UIXnMATCH motion library (hidden lab page, noindex). Card format inspired
+  by component libraries (category sidebar, looping mini scenes, Copy
+  prompt / Copy code); content, look and code are our own. Cards live in
+  scripts/uix-library/cards.ts; behaviour in scripts/uix-library/library.ts.
+  Full-screen technique studies: /lab/uixnmatch/studies/.
+*/
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { CARDS, CATEGORIES, BASE_CSS, buildPrompt, buildCode } from '../../../scripts/uix-library/cards';
+
+const rounds = (await getCollection('lab')).length;
+const count = (cat: string) => CARDS.filter((c) => c.cat === cat).length;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const cats = CATEGORIES.flatMap((g) => g.items as readonly string[]);
+const stageCss = BASE_CSS + CARDS.map((c) => c.css).join('\n');
+const copyData = Object.fromEntries(CARDS.map((c) => [c.id, { prompt: buildPrompt(c), code: buildCode(c), js: c.js ?? '' }]));
+---
+
+<BaseLayout title="UIXnMATCH Motion Library — Lab" description="Motion patterns with a prompt and the code for each." noindex pageClass="ul-page">
+  <Fragment set:html={`<style>${stageCss}</style>`} />
+  <script type="application/json" id="ul-data" set:html={JSON.stringify(copyData).replace(/</g, '\\u003c')} />
+
+  <div class="ul" data-ul>
+    <aside class="ul-side">
+      <a class="ul-brand" href="/lab/uixnmatch/">
+        <span class="ul-brand__mark">U×M</span>
+        <span><b>UIXnMATCH</b><small>Motion library</small></span>
+      </a>
+
+      <label class="ul-search">
+        <span class="visually-hidden">Search</span>
+        <input type="search" placeholder="Search" data-ul-search />
+        <kbd>/</kbd>
+      </label>
+
+      <nav class="ul-nav" aria-label="Categories">
+        <a href="#all" data-ul-cat="all" aria-current="true">
+          <span>All animations</span><span>{CARDS.length}</span>
+        </a>
+        {CATEGORIES.map((g) => (
+          <div class="ul-nav__group">
+            <p>{g.group}</p>
+            {g.items.map((c) => (
+              <a href={`#${slug(c)}`} data-ul-cat={slug(c)}>
+                <span>{c}</span><span>{count(c)}</span>
+              </a>
+            ))}
+          </div>
+        ))}
+        <div class="ul-nav__group">
+          <p>More</p>
+          <a href="/lab/uixnmatch/rounds/"><span>Site rounds</span><span>{rounds}</span></a>
+          <a href="/lab/uixnmatch/studies/"><span>Full-screen studies</span><span>8</span></a>
+          <a href="/lab/"><span>← Lab</span><span></span></a>
+        </div>
+      </nav>
+
+      <p class="ul-side__foot"><b>{CARDS.length}</b> animations in <b>{cats.length}</b> categories<br />Placeholder art · copy the prompt or the code</p>
+    </aside>
+
+    <div class="ul-main">
+      <header class="ul-head">
+        <div>
+          <h1 data-ul-title>All animations</h1>
+          <p>Every pattern with a brief to recreate it and a self-contained snippet.</p>
+        </div>
+        <button type="button" class="ul-pause" data-ul-pause aria-pressed="false">Pause animations</button>
+      </header>
+
+      <p class="ul-empty" data-ul-empty hidden>Nothing matches.</p>
+
+      <div class="ul-grid">
+        {CARDS.map((c) => (
+          <article class="ul-card" data-ul-card={c.id} data-cat={slug(c.cat)} data-search={`${c.title} ${c.desc} ${c.cat}`.toLowerCase()}>
+            <div class="ul-card__stage">
+              <div class="ul-card__fit">
+                <div class="ui-stage" set:html={c.html} />
+              </div>
+              <button type="button" class="ul-card__expand" data-ul-expand aria-label={`Open ${c.title} larger`}>⤢</button>
+            </div>
+            <div class="ul-card__meta">
+              <h3>{c.title}</h3>
+              <p>{c.desc}</p>
+            </div>
+            <div class="ul-card__actions">
+              <button type="button" class="ul-btn" data-ul-copy="prompt">Copy prompt</button>
+              <button type="button" class="ul-btn ul-btn--acc" data-ul-copy="code">Copy code</button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <dialog class="ul-dialog" data-ul-dialog>
+      <div class="ul-dialog__stage" data-ul-dialog-stage></div>
+      <div class="ul-dialog__bar">
+        <div><h3 data-ul-dialog-title></h3><p data-ul-dialog-desc></p></div>
+        <button type="button" class="ul-btn" data-ul-copy="prompt">Copy prompt</button>
+        <button type="button" class="ul-btn ul-btn--acc" data-ul-copy="code">Copy code</button>
+        <button type="button" class="ul-btn" data-ul-close>Close</button>
+      </div>
+    </dialog>
+  </div>
+</BaseLayout>
+
+<script>
+  import { mountLibrary } from '../../../scripts/uix-library/library';
+
+  const root = document.querySelector<HTMLElement>('[data-ul]');
+  if (root) mountLibrary(root);
+</script>
+
+<style>
+  /* An app shell: the site header steps aside on this page */
+  :global(.ul-page .site-header) {
+    display: none;
+  }
+
+  .ul {
+    --bg0: #0b0f0e;
+    --bg1: #121816;
+    --bg2: #19201e;
+    --tx: #e6ecea;
+    --mu: #8a9490;
+    --ln: rgb(255 255 255 / 0.08);
+    --acc: var(--green);
+    min-height: 100vh;
+    background: var(--bg0);
+    color: var(--tx);
+    font-family: var(--font-sans);
+  }
+
+  /* ---------- Sidebar ---------- */
+  .ul-side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 264px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 16px 16px;
+    background: var(--bg1);
+    border-right: 1px solid var(--ln);
+    z-index: 5;
+  }
+
+  .ul-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px;
+  }
+
+  .ul-brand__mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--acc);
+    color: var(--black);
+    font: 800 12px var(--font-sans);
+  }
+
+  .ul-brand b {
+    display: block;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+  }
+
+  .ul-brand small {
+    color: var(--mu);
+    font-size: 12px;
+  }
+
+  .ul-search {
+    position: relative;
+    display: block;
+  }
+
+  .ul-search input {
+    width: 100%;
+    padding: 9px 34px 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ln);
+    background: var(--bg0);
+    color: var(--tx);
+    font: 14px var(--font-sans);
+  }
+
+  .ul-search input:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 1px;
+  }
+
+  .ul-search kbd {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--ln);
+    color: var(--mu);
+    font: 12px var(--font-sans);
+  }
+
+  .ul-nav {
+    flex: 1;
+    overflow-y: auto;
+    margin-inline: -6px;
+    padding-inline: 6px;
+    scrollbar-width: thin;
+  }
+
+  .ul-nav__group {
+    margin-top: 16px;
+  }
+
+  .ul-nav__group p {
+    padding: 0 10px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mu);
+  }
+
+  .ul-nav a {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+    color: color-mix(in srgb, var(--tx) 85%, transparent);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .ul-nav a span:last-child {
+    color: var(--mu);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ul-nav a:hover {
+    background: var(--bg2);
+    color: var(--tx);
+  }
+
+  .ul-nav a[aria-current] {
+    background: color-mix(in srgb, var(--acc) 16%, transparent);
+    color: var(--tx);
+    box-shadow: inset 2px 0 0 var(--acc);
+  }
+
+  .ul-side__foot {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg2);
+    border: 1px solid var(--ln);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--mu);
+  }
+
+  .ul-side__foot b {
+    color: var(--tx);
+  }
+
+  /* ---------- Main ---------- */
+  .ul-main {
+    margin-left: 264px;
+    padding: 0 28px 60px;
+  }
+
+  .ul-head {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0 18px;
+    background: color-mix(in srgb, var(--bg0) 88%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .ul-head h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .ul-head p {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--mu);
+  }
+
+  .ul-pause {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--ln);
+    color: var(--tx);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .ul-pause:hover,
+  .ul-pause[aria-pressed='true'] {
+    border-color: var(--acc);
+  }
+
+  .ul-empty {
+    margin-top: 40px;
+    color: var(--mu);
+  }
+
+  .ul-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  /* ---------- Card ---------- */
+  .ul-card {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: 18px;
+    background: var(--bg1);
+    border: 1px solid var(--ln);
+    transition: border-color 0.25s, transform 0.25s;
+  }
+
+  .ul-card:hover {
+    border-color: color-mix(in srgb, var(--acc) 45%, transparent);
+  }
+
+  .ul-card__stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #eef2f1;
+  }
+
+  /* the 320×240 stage, scaled to the card width (--k set by the script) */
+  .ul-card__fit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 320px;
+    height: 240px;
+    transform: scale(var(--k, 0.85));
+    transform-origin: 0 0;
+  }
+
+  .ul-card__expand {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgb(20 25 24 / 0.85);
+    color: #fff;
+    font-size: 15px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .ul-card:hover .ul-card__expand,
+  .ul-card__expand:focus-visible {
+    opacity: 1;
+  }
+
+  .ul-card__meta {
+    padding: 12px 6px 10px;
+  }
+
+  .ul-card__meta h3 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .ul-card__meta p {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--mu);
+  }
+
+  .ul-card__actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 0 4px 4px;
+  }
+
+  .ul-btn {
+    padding: 10px 12px;
+    border-radius: 99px;
+    background: var(--bg2);
+    border: 1px solid var(--ln);
+    color: var(--tx);
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .ul-btn:hover {
+    background: color-mix(in srgb, var(--tx) 12%, var(--bg2));
+  }
+
+  .ul-btn:active {
+    transform: scale(0.97);
+  }
+
+  .ul-btn--acc {
+    background: var(--acc);
+    border-color: var(--acc);
+    color: var(--black);
+  }
+
+  .ul-btn--acc:hover {
+    background: color-mix(in srgb, #fff 18%, var(--acc));
+  }
+
+  .ul-btn:focus-visible,
+  .ul-card__expand:focus-visible,
+  .ul-nav a:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  /* only cards on screen animate; the Pause button stops all */
+  .ul-card:not([data-run]) :global(.ui-stage *),
+  .ul-card:not([data-run]) :global(.ui-stage *::before),
+  .ul-card:not([data-run]) :global(.ui-stage *::after),
+  :global(.ul[data-paused]) :global(.ui-stage *),
+  :global(.ul[data-paused]) :global(.ui-stage *::before),
+  :global(.ul[data-paused]) :global(.ui-stage *::after) {
+    animation-play-state: paused !important;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ---------- Dialog ---------- */
+  .ul-dialog {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--ln);
+    border-radius: 20px;
+    background: var(--bg1);
+    color: var(--tx);
+    width: min(860px, 92vw);
+  }
+
+  .ul-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(4px);
+  }
+
+  .ul-dialog__stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    max-height: 70vh;
+    margin: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #eef2f1;
+  }
+
+  .ul-dialog__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 16px;
+  }
+
+  .ul-dialog__bar > div {
+    flex: 1;
+  }
+
+  .ul-dialog__bar h3 {
+    font-size: 17px;
+  }
+
+  .ul-dialog__bar p {
+    font-size: 13px;
+    color: var(--mu);
+  }
+
+  @media (max-width: 860px) {
+    .ul-side {
+      position: static;
+      width: auto;
+      border-right: 0;
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .ul-nav {
+      max-height: 40vh;
+    }
+
+    .ul-main {
+      margin-left: 0;
+      padding: 0 14px 40px;
+    }
+  }
+</style>

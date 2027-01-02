@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=1920">
+<title>Cinder Coffee Roasters (fictional, Dec 23 reel)</title>
+<style>
+@font-face { font-family: 'ArchivoW'; src: url(fonts/archivo-latin-wdth-normal.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; }
+/* Palette: espresso (background), bone (text), ember (button). */
+:root { --bg: #17110D; --ink: #ECE3D3; --cta: #E4531B; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 980px; overflow: hidden; }
+body { background: var(--bg); color: var(--ink); font-family: 'ArchivoW', sans-serif; font-stretch: 100%; }
+/* Full-bleed photo on the right, melting into espresso. Fallback gradient until img/coffee.jpg exists. */
+.ph { position: absolute; right: 0; top: 0; width: 1180px; height: 980px; overflow: hidden;
+  background: radial-gradient(60% 55% at 60% 62%, #8a3a14, #3a1a0c 55%, #17110D 85%); }
+.ph i { position: absolute; inset: -5%; background: url(img/coffee.jpg) center/cover no-repeat; }
+.ph::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgba(23,17,13,.55) 30%, rgba(23,17,13,0) 60%), linear-gradient(0deg, rgba(23,17,13,.6), rgba(23,17,13,0) 35%); }
+canvas { position: absolute; inset: 0; pointer-events: none; }
+.nav { position: absolute; left: 110px; right: 110px; top: 46px; display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.logo { font-size: 28px; font-weight: 900; font-stretch: 125%; letter-spacing: .02em; display: flex; align-items: center; gap: 14px; }
+.logo b { width: 14px; height: 14px; border-radius: 50%; background: var(--cta); box-shadow: 0 0 18px 4px rgba(228,83,27,.6); }
+.links { display: flex; gap: 46px; opacity: .85; }
+.cart { border: 1.5px solid rgba(236,227,211,.35); padding: 12px 22px; border-radius: 999px; }
+.tag { position: absolute; left: 110px; top: 250px; font-size: 18px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--cta); }
+h1 { position: absolute; left: 100px; top: 290px; font-weight: 900; font-stretch: 125%; font-size: 210px; line-height: .86; letter-spacing: -.02em; text-transform: uppercase; }
+h1 .ln { display: block; overflow: hidden; }
+h1 .ln span { display: inline-block; }
+h1 .hot { color: transparent; -webkit-text-stroke: 3px var(--ink); }
+.lede { position: absolute; left: 110px; top: 700px; width: 600px; font-size: 24px; line-height: 1.5; font-stretch: 90%; opacity: .8; }
+.cta { position: absolute; left: 110px; top: 820px; display: inline-flex; align-items: center; gap: 16px; padding: 26px 44px; background: var(--cta); color: #17110D; font-size: 19px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; box-shadow: 0 0 60px rgba(228,83,27,.35); }
+.cta s { text-decoration: none; font-size: 24px; }
+.ghost { position: absolute; left: 470px; top: 846px; font-size: 18px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; border-bottom: 2px solid var(--ink); padding-bottom: 4px; }
+.stamp { position: absolute; right: 120px; top: 760px; text-align: right; font-size: 16px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
+.stamp b { display: block; font-size: 64px; font-weight: 900; font-stretch: 125%; letter-spacing: 0; color: var(--cta); }
+</style>
+</head>
+<body>
+<div class="ph"><i></i></div>
+<canvas id="em" width="1920" height="980"></canvas>
+<nav class="nav"><div class="logo"><b></b>Cinder</div><div class="links"><span>Beans</span><span>Subscriptions</span><span>Roastery</span><span>Wholesale</span></div><div class="cart">Cart · 0</div></nav>
+<div class="tag">Fire-roasted · every Thursday</div>
+<h1><span class="ln"><span>Roasted</span></span><span class="ln"><span class="hot">loud.</span></span></h1>
+<p class="lede">Small-batch beans roasted over open flame, packed the same day and on your doorstep by Saturday.</p>
+<div class="cta">Shop the beans <s>→</s></div>
+<div class="ghost">How we roast</div>
+<div class="stamp"><b>232°C</b>First crack</div>
+<script src="gsap.min.js"></script>
+<script>
+// Embers: deterministic particles driven by the timeline clock (seek-safe for the reel render).
+const cv = document.getElementById('em'), cx = cv.getContext('2d');
+const P = Array.from({ length: 70 }, (_, i) => { const r = (n) => (Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1; const a = Math.abs;
+  return { x: 900 + a(r(1)) * 1000, sp: 60 + a(r(2)) * 140, ph: a(r(3)) * 10, sz: 1.2 + a(r(4)) * 3.2, sw: 20 + a(r(5)) * 60 }; });
+const clock = { t: 0 };
+function draw() { cx.clearRect(0, 0, 1920, 980); const t = clock.t;
+  for (const p of P) { const life = ((t * p.sp / 900) + p.ph) % 1, y = 1000 - life * 1050, x = p.x + Math.sin(t * 1.3 + p.ph * 6) * p.sw;
+    const a = Math.sin(life * Math.PI); cx.fillStyle = `rgba(255,${120 + (p.sz * 20) | 0},40,${a * .9})`;
+    cx.shadowColor = 'rgba(255,110,30,.9)'; cx.shadowBlur = 12; cx.beginPath(); cx.arc(x, y, p.sz, 0, 7); cx.fill(); } }
+const tl = gsap.timeline({ paused: new URLSearchParams(location.search).has('paused'), onUpdate: () => { clock.t = tl.time(); draw(); } });
+tl.from('h1 .ln span', { yPercent: 105, duration: 1, ease: 'expo.out', stagger: .1 }, 0)
+  .from('.tag, .lede, .ghost', { y: 24, opacity: 0, duration: .8, ease: 'power3.out', stagger: .07 }, .2)
+  .from('.cta', { y: 24, opacity: 0, duration: .8, ease: 'power3.out' }, .4)
+  .from('.ph', { opacity: 0, duration: 1.2, ease: 'power2.out' }, 0)
+  .from('.ph i', { scale: 1.2, duration: 2.4, ease: 'expo.out' }, 0)
+  .from('.nav > *', { y: -18, opacity: 0, duration: .7, ease: 'power3.out', stagger: .05 }, .1)
+  .from('.stamp', { x: 30, opacity: 0, duration: .9, ease: 'power3.out' }, .7)
+  .to('h1 .hot', { webkitTextStroke: '3px #E4531B', color: '#E4531B', duration: .5, ease: 'power2.out' }, 1.3)
+  .to('.ph i', { scale: 1.07, duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 2.4)
+  .to(clock, { duration: 60, ease: 'none' }, 0);
+{ const T = new URLSearchParams(location.search).get("t"); if (T !== null) { tl.pause(); tl.seek(+T); clock.t = +T; draw(); } }
+window.siteTL = tl;
+const fit = () => { document.documentElement.style.zoom = Math.min(1, innerWidth / 1920); }; addEventListener('resize', fit); fit();
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { tl.pause(); tl.seek(5); }
+</script>
+</body>
+</html>

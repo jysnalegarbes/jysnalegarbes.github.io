@@ -1,0 +1,1 @@
+var e={url:`https://wsymidvtjddijtanpyrk.supabase.co`,key:`sb_publishable_NLChCcWtlUPW0szv6K567A_J6rb27v-`,google:!1,email:!0};export{e as t};

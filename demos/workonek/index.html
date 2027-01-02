@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workonek | Recruitment for employers and job seekers (website demo)</title>
+  <meta name="description" content="Website concept for Workonek, a recruitment brand that connects employers with skilled professionals. Built as a live demo by Jayson Alegarbes.">
+  <!-- A portfolio demo with a brand of Jayson's own: keep it out of search results -->
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="./assets/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="./assets/img/hero.webp">
+  <link rel="stylesheet" href="./vendor/lenis.css">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    document.documentElement.classList.replace('no-js', 'js');
+    setTimeout(function () { document.documentElement.classList.add('is-ready'); }, 2500);
+  </script>
+</head>
+
+<body id="top">
+  <!-- One icon family: 24px grid, 1.75 stroke, round caps, currentColor -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></symbol>
+    <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 6 2 2 3-3M3 16l2 2 3-3M12 7h9M12 17h9"/></symbol>
+    <symbol id="i-hardhat" viewBox="0 0 24 24"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5M14 6a6 6 0 0 1 6 6v3M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></symbol>
+    <symbol id="i-heart-pulse" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/><path d="M3.2 12h6.3l.5-1 2 4.5 2-7 1.5 3.5h5.3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M3 20a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1ZM20 16a8 8 0 1 0-16 0M12 4v4M10 4h4"/></symbol>
+    <symbol id="i-factory" viewBox="0 0 24 24"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2ZM17 18h1M12 18h1M7 18h1"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M10 8 8 10l2 2M14 8l2 2-2 2"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.7 0C7.5 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.500 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.800-2.100 6.300-6.300 2.100 2.100-6.300Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.8-1.600l9.900-10.200a.5.5 0 0 1 .9.500L12.100 8.700A1 1 0 0 0 13 10h7a1 1 0 0 1 .8 1.600l-9.900 10.200a.5.5 0 0 1-.9-.5l1.900-6A1 1 0 0 0 11 14Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.500 10.200-7.400 11.800a1 1 0 0 1-1.200 0C9.500 20.200 4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.900v3a2 2 0 0 1-2.200 2 19.800 19.800 0 0 1-8.600-3.100 19.500 19.500 0 0 1-6-6A19.800 19.800 0 0 1 2.100 4.200 2 2 0 0 1 4.100 2h3a2 2 0 0 1 2 1.700c.1 1 .4 1.900.7 2.800a2 2 0 0 1-.5 2.100L8.100 9.900a16 16 0 0 0 6 6l1.300-1.300a2 2 0 0 1 2.100-.4c.9.300 1.800.6 2.800.7a2 2 0 0 1 1.700 2Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-9 5.700a2 2 0 0 1-2.100 0L2 7"/></symbol>
+    <symbol id="i-phone-dev" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.700 21.300a1 1 0 0 1-1.400 0l-1.600-1.600a1 1 0 0 1 0-1.400l5.600-5.600a1 1 0 0 1 1.400 0l1.600 1.600a1 1 0 0 1 0 1.400ZM18 13l-1.400-6.900a1 1 0 0 0-.7-.8L3.200 2a1 1 0 0 0-1.200 1.200l3.300 12.700a1 1 0 0 0 .8.700L13 18M2.300 2.300l7.300 7.300"/><circle cx="11" cy="11" r="2"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.900M16 3.100a4 4 0 0 1 0 7.800"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4ZM22 2 11 13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></symbol>
+    <symbol id="i-ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.400A4 4 0 1 1 12.600 8 4 4 0 0 1 16 11.400ZM17.500 6.500h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M4 4h4.500l11.500 16h-4.500ZM20 4l-7.200 8.200M4 20l7.200-8.200"/></symbol>
+    <symbol id="i-yt" viewBox="0 0 24 24"><path d="M2.500 17a24 24 0 0 1 0-10 2 2 0 0 1 1.400-1.400 49.600 49.600 0 0 1 16.200 0A2 2 0 0 1 21.500 7a24 24 0 0 1 0 10 2 2 0 0 1-1.400 1.400 49.600 49.600 0 0 1-16.200 0A2 2 0 0 1 2.500 17Z"/><path d="m10 15 5-3-5-3Z"/></symbol>
+  </svg>
+
+  <div class="toast" data-toast-el role="status" aria-live="polite"></div>
+
+  <header class="header" data-header>
+    <div class="header__bar">
+      <a class="logo" href="#top" aria-label="Workonek, back to top"><svg class="logo__svg" viewBox="0 0 130 157" aria-hidden="true"><g class="logo__mark"><path class="lp" d="M32.9438 25.8931L48.4224 41.371C52.9863 45.9359 58.9959 48.2187 65 48.2187C71.0032 48.2187 77.0127 45.9359 81.5785 41.371L97.0562 25.8931L87.6576 16.4953L72.1798 31.9723C70.2117 33.9404 67.6068 34.9258 65 34.9249C62.3923 34.9258 59.7883 33.9413 57.8202 31.9723L42.3424 16.4944L32.9438 25.8931Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--navy)"/><path class="lp" d="M102.801 33.2798L87.3236 48.7577C82.7588 53.3225 80.4759 59.3312 80.4759 65.3353C80.4759 71.3385 82.7588 77.3491 87.3236 81.9139L102.801 97.3918L112.2 87.9931L96.7223 72.5152C94.7541 70.5471 93.7687 67.943 93.7696 65.3353C93.7687 62.7276 94.7532 60.1245 96.7213 58.1555L112.2 42.6767L102.801 33.2798Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M97.0562 106.772L81.5776 91.2934C77.0136 86.7286 71.0041 84.4457 65 84.4457C58.9968 84.4466 52.9873 86.7286 48.4215 91.2934L32.9438 106.771L42.3424 116.17L57.8202 100.692C59.7883 98.724 62.3923 97.7395 65 97.7395C67.6077 97.7395 70.2108 98.724 72.1798 100.692L87.6576 116.17L97.0562 106.772Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--blue)"/><path class="lp" d="M25.3229 97.3918L40.8007 81.9139C45.3664 77.3491 47.6484 71.3404 47.6484 65.3363C47.6484 59.3321 45.3655 53.3225 40.8007 48.7577L25.3229 33.2798L15.9252 42.6776L31.4029 58.1555C33.3711 60.1236 34.3565 62.7285 34.3556 65.3363C34.3565 67.944 33.372 70.5471 31.4039 72.5161L15.9243 87.994L25.3229 97.3918Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M11.1197 76.1203C17.261 76.1203 22.2394 71.1418 22.2394 65.0005C22.2394 58.8591 17.261 53.8807 11.1197 53.8807C4.97839 53.8797 0 58.8582 0 64.9995C0 71.1418 4.97839 76.1203 11.1197 76.1203Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M53.8803 11.1198C53.8803 17.2612 58.8587 22.2396 65 22.2396C71.1413 22.2396 76.1197 17.2612 76.1197 11.1198C76.1197 4.97843 71.1413 0 65 0C58.8587 0 53.8803 4.97843 53.8803 11.1198Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--navy)"/><path class="lp" d="M118.88 53.8797C112.739 53.8797 107.761 58.8582 107.761 64.9995C107.761 71.1409 112.739 76.1193 118.88 76.1193C125.022 76.1193 130 71.1409 130 64.9995C130 58.8582 125.022 53.8797 118.88 53.8797Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M76.1197 118.88C76.1197 112.739 71.1413 107.76 65 107.76C58.8587 107.76 53.8803 112.739 53.8803 118.88C53.8803 125.022 58.8587 130 65 130C71.1413 130 76.1197 125.022 76.1197 118.88Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--blue)"/></g><g class="logo__word"><path d="M18.3903 151.945C18.3903 152.625 18.2607 153.267 18.0014 153.871C17.7498 154.467 17.399 154.99 16.9492 155.441C16.5069 155.884 15.9846 156.236 15.3822 156.496C14.7874 156.748 14.1507 156.874 13.4721 156.874C12.8621 156.874 12.2749 156.767 11.7107 156.553C11.154 156.339 10.6508 156.026 10.2009 155.613C9.75099 156.026 9.24392 156.339 8.67965 156.553C8.11539 156.767 7.52825 156.874 6.91824 156.874C6.2396 156.874 5.59908 156.748 4.99669 156.496C4.40193 156.236 3.87961 155.884 3.42972 155.441C2.98746 154.99 2.6367 154.467 2.37745 153.871C2.12582 153.267 2 152.625 2 151.945V140.206H5.28264V151.945C5.28264 152.174 5.32458 152.392 5.40845 152.598C5.49233 152.797 5.60671 152.973 5.75159 153.125C5.90409 153.271 6.07947 153.385 6.27772 153.469C6.47598 153.553 6.68948 153.595 6.91824 153.595C7.14699 153.595 7.3605 153.553 7.55875 153.469C7.75701 153.385 7.92857 153.271 8.07345 153.125C8.22596 152.973 8.34415 152.797 8.42802 152.598C8.5119 152.392 8.55384 152.174 8.55384 151.945V140.206H11.8365V151.945C11.8365 152.174 11.8784 152.392 11.9623 152.598C12.0462 152.797 12.1605 152.973 12.3054 153.125C12.4579 153.271 12.6333 153.385 12.8316 153.469C13.0298 153.553 13.2433 153.595 13.4721 153.595C13.7008 153.595 13.9143 153.553 14.1126 153.469C14.3108 153.385 14.4824 153.271 14.6273 153.125C14.7798 152.973 14.898 152.797 14.9819 152.598C15.0734 152.392 15.1191 152.174 15.1191 151.945V140.206H18.3903V151.945Z" style="fill:var(--navy)"/><path d="M37.3999 148.494C37.3999 149.274 37.2969 150.027 37.0911 150.753C36.8928 151.471 36.6107 152.147 36.2447 152.782C35.8787 153.408 35.4364 153.981 34.9179 154.501C34.3994 155.021 33.8275 155.468 33.2022 155.842C32.577 156.209 31.9021 156.492 31.1777 156.69C30.4533 156.897 29.7023 157 28.9245 157C28.1467 157 27.3956 156.897 26.6713 156.69C25.9545 156.492 25.2797 156.209 24.6468 155.842C24.0215 155.468 23.4496 155.021 22.9311 154.501C22.4126 153.981 21.9665 153.408 21.5929 152.782C21.2269 152.147 20.9409 151.471 20.7351 150.753C20.5368 150.027 20.4377 149.274 20.4377 148.494C20.4377 147.715 20.5368 146.962 20.7351 146.236C20.9409 145.51 21.2269 144.834 21.5929 144.207C21.9665 143.58 22.4126 143.007 22.9311 142.488C23.4496 141.968 24.0215 141.525 24.6468 141.158C25.2797 140.791 25.9545 140.508 26.6713 140.31C27.3956 140.103 28.1467 140 28.9245 140C29.7023 140 30.4533 140.103 31.1777 140.31C31.9021 140.508 32.577 140.791 33.2022 141.158C33.8275 141.525 34.3994 141.968 34.9179 142.488C35.4364 143.007 35.8787 143.58 36.2447 144.207C36.6107 144.834 36.8928 145.51 37.0911 146.236C37.2969 146.962 37.3999 147.715 37.3999 148.494ZM34.1401 148.494C34.1401 147.776 34.0029 147.1 33.7284 146.465C33.4538 145.823 33.0802 145.269 32.6075 144.803C32.1423 144.329 31.5895 143.955 30.949 143.68C30.3161 143.405 29.6413 143.267 28.9245 143.267C28.2001 143.267 27.5215 143.405 26.8886 143.68C26.2557 143.955 25.7029 144.329 25.2301 144.803C24.7573 145.269 24.3837 145.823 24.1092 146.465C23.8347 147.1 23.6974 147.776 23.6974 148.494C23.6974 149.213 23.8347 149.889 24.1092 150.523C24.3837 151.15 24.7573 151.7 25.2301 152.174C25.7029 152.648 26.2557 153.022 26.8886 153.297C27.5215 153.572 28.2001 153.71 28.9245 153.71C29.6413 153.71 30.3161 153.572 30.949 153.297C31.5895 153.022 32.1423 152.648 32.6075 152.174C33.0802 151.7 33.4538 151.15 33.7284 150.523C34.0029 149.889 34.1401 149.213 34.1401 148.494Z" style="fill:var(--navy)"/><path d="M42.8442 143.496V150.076H46.1269C46.5768 150.076 47 149.992 47.3965 149.824C47.793 149.648 48.1399 149.411 48.4373 149.113C48.7347 148.815 48.9673 148.468 49.135 148.07C49.3104 147.665 49.3981 147.237 49.3981 146.786C49.3981 146.335 49.3104 145.911 49.135 145.514C48.9673 145.109 48.7347 144.757 48.4373 144.459C48.1399 144.161 47.793 143.928 47.3965 143.76C47 143.584 46.5768 143.496 46.1269 143.496H42.8442ZM42.8442 156.645H39.5616V140.206H46.1269C46.7293 140.206 47.3088 140.287 47.8654 140.447C48.4221 140.6 48.9406 140.822 49.421 141.112C49.909 141.395 50.3512 141.739 50.7477 142.144C51.1519 142.541 51.495 142.984 51.7771 143.473C52.0669 143.962 52.288 144.486 52.4405 145.044C52.6007 145.602 52.6807 146.183 52.6807 146.786C52.6807 147.352 52.6083 147.902 52.4634 148.437C52.3262 148.972 52.1241 149.48 51.8572 149.962C51.5979 150.443 51.2777 150.886 50.8964 151.291C50.5152 151.696 50.0882 152.048 49.6154 152.346L51.434 156.645H47.9455L46.5158 153.332L42.8442 153.355V156.645Z" style="fill:var(--navy)"/><path d="M58.1251 156.645H54.8425V140.206H58.1251V148.425L64.2329 140.206H67.9616L62.7803 147.142L67.9616 156.645H64.2329L60.63 149.996L58.1251 153.355V156.645Z" style="fill:var(--navy)"/><path d="M85.0038 148.494C85.0038 149.274 84.9009 150.027 84.695 150.753C84.4968 151.471 84.2146 152.147 83.8486 152.782C83.4826 153.408 83.0404 153.981 82.5218 154.501C82.0033 155.021 81.4314 155.468 80.8062 155.842C80.1809 156.209 79.5061 156.492 78.7817 156.69C78.0573 156.897 77.3062 157 76.5285 157C75.7507 157 74.9996 156.897 74.2752 156.69C73.5585 156.492 72.8836 156.209 72.2507 155.842C71.6255 155.468 71.0536 155.021 70.5351 154.501C70.0166 153.981 69.5705 153.408 69.1969 152.782C68.8308 152.147 68.5449 151.471 68.339 150.753C68.1408 150.027 68.0416 149.274 68.0416 148.494C68.0416 147.715 68.1408 146.962 68.339 146.236C68.5449 145.51 68.8308 144.834 69.1969 144.207C69.5705 143.58 70.0166 143.007 70.5351 142.488C71.0536 141.968 71.6255 141.525 72.2507 141.158C72.8836 140.791 73.5585 140.508 74.2752 140.31C74.9996 140.103 75.7507 140 76.5285 140C77.3062 140 78.0573 140.103 78.7817 140.31C79.5061 140.508 80.1809 140.791 80.8062 141.158C81.4314 141.525 82.0033 141.968 82.5218 142.488C83.0404 143.007 83.4826 143.58 83.8486 144.207C84.2146 144.834 84.4968 145.51 84.695 146.236C84.9009 146.962 85.0038 147.715 85.0038 148.494ZM81.7441 148.494C81.7441 147.776 81.6068 147.1 81.3323 146.465C81.0578 145.823 80.6842 145.269 80.2114 144.803C79.7463 144.329 79.1935 143.955 78.5529 143.68C77.9201 143.405 77.2452 143.267 76.5285 143.267C75.8041 143.267 75.1254 143.405 74.4925 143.68C73.8596 143.955 73.3068 144.329 72.8341 144.803C72.3613 145.269 71.9877 145.823 71.7132 146.465C71.4387 147.1 71.3014 147.776 71.3014 148.494C71.3014 149.213 71.4387 149.889 71.7132 150.523C71.9877 151.15 72.3613 151.7 72.8341 152.174C73.3068 152.648 73.8596 153.022 74.4925 153.297C75.1254 153.572 75.8041 153.71 76.5285 153.71C77.2452 153.71 77.9201 153.572 78.5529 153.297C79.1935 153.022 79.7463 152.648 80.2114 152.174C80.6842 151.7 81.0578 151.15 81.3323 150.523C81.6068 149.889 81.7441 149.213 81.7441 148.494Z" style="fill:var(--navy)"/><path d="M100.285 156.645H96.7733L90.4482 145.823V156.645H87.1656V140.206H90.677L97.0021 151.039V140.206H100.285V156.645Z" style="fill:var(--navy)"/><path d="M114.582 156.645H103.339V140.206H114.582V143.496H106.621V146.786H112.008V150.076H106.621V153.355H114.582V156.645Z" style="fill:var(--navy)"/><path d="M120.164 156.645H116.881V140.206H120.164V148.425L126.271 140.206H130L124.819 147.142L130 156.645H126.271L122.668 149.996L120.164 153.355V156.645Z" style="fill:var(--navy)"/></g></svg></a>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="#top" class="is-active" data-nav="top">Home</a>
+        <a href="#about" data-nav="about">About Us</a>
+        <a href="#services" data-nav="services">Services</a>
+        <a href="#industries" data-nav="industries">Industries</a>
+        <a href="#careers" data-nav="careers">Career Opportunities</a>
+        <a href="#blog" data-nav="blog">Blog</a>
+        <a href="#contact" data-nav="contact">Contact Us</a>
+        <a class="btn btn--dark nav__cta" href="#contact">Hire Talent<span class="btn__ic" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+      </nav>
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav" data-burger><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 02 Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__top">
+        <div class="hero__copy">
+          <p class="pill" data-rise>Connecting talent with opportunity</p>
+          <h1 class="hero__title" id="hero-title" data-split>Find Your Next Great Hire with Workonek</h1>
+        </div>
+        <div class="hero__side" data-rise>
+          <p class="lede">We connect forward-thinking businesses with skilled professionals through a smarter, more streamlined recruitment experience. Whether you&rsquo;re building a team or looking for your next opportunity, Workonek helps you move forward with confidence.</p>
+          <div class="btns">
+            <a class="btn btn--accent" href="#contact">Find Talent<span class="btn__ic" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+            <a class="btn btn--line" href="#jobs">Find a Job<span class="btn__ic" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+          </div>
+          <p class="hero__note">Looking for your next career opportunity? Explore openings that match your skills and ambitions.</p>
+        </div>
+      </div>
+
+      <!-- Statistics (copy section 03): hidden until verified company figures exist.
+           Fill data-value with a real number and remove [hidden] to show them. -->
+      <ul class="stats" hidden>
+        <li><span class="stats__ic"><svg><use href="#i-bag"/></svg></span><b data-value="">&nbsp;</b><span>Active Job Listings</span></li>
+        <li><span class="stats__ic"><svg><use href="#i-users"/></svg></span><b data-value="">&nbsp;</b><span>Partner Companies</span></li>
+        <li><span class="stats__ic"><svg><use href="#i-user-check"/></svg></span><b data-value="">&nbsp;</b><span>Successful Placements</span></li>
+      </ul>
+
+      <figure class="hero__photo" data-hero-photo>
+        <img src="./assets/img/hero.webp" alt="Nine people from different trades and professions standing together, smiling" width="1920" height="718" fetchpriority="high">
+      </figure>
+    </section>
+
+    <!-- 04 Trust ticker -->
+    <section class="ticker" aria-label="What we stand for">
+      <div class="ticker__track" data-ticker>
+        <ul class="ticker__set">
+          <li>Supporting Sustainable Growth</li><li>Professional Recruitment Solutions</li><li>Building Stronger Partnerships</li><li>Connecting Talent Nationwide</li>
+        </ul>
+        <ul class="ticker__set" aria-hidden="true">
+          <li>Supporting Sustainable Growth</li><li>Professional Recruitment Solutions</li><li>Building Stronger Partnerships</li><li>Connecting Talent Nationwide</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 05 Smart talent matching -->
+    <section class="match" id="services" aria-labelledby="match-title">
+      <div class="wrap match__grid">
+        <div class="match__intro" data-rise>
+          <p class="pill">A smarter recruitment process</p>
+          <h2 class="h2" id="match-title">A Better Way to Find the Right Candidates</h2>
+          <p class="muted">Finding the right people takes more than reviewing applications. Workonek combines structured recruitment processes with a people-first approach to help businesses identify qualified candidates and make confident hiring decisions.</p>
+        </div>
+        <ol class="match__cards">
+          <li class="card" data-rise><span class="ic"><svg><use href="#i-search"/></svg></span><span class="card__no">01</span><h3>Role-Based Search</h3><p>We identify candidates based on your specific requirements, including experience, qualifications, location, and availability.</p></li>
+          <li class="card" data-rise><span class="ic"><svg><use href="#i-user-check"/></svg></span><span class="card__no">02</span><h3>Candidate Screening</h3><p>Every applicant is evaluated against the role&rsquo;s requirements, helping narrow the search to candidates who meet your hiring criteria.</p></li>
+          <li class="card" data-rise><span class="ic"><svg><use href="#i-list-checks"/></svg></span><span class="card__no">03</span><h3>Focused Shortlists</h3><p>Receive a curated selection of qualified candidates, making it easier to evaluate your options and move forward with hiring.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 06 Our story -->
+    <section class="story" id="about" aria-labelledby="story-title">
+      <div class="wrap story__grid">
+        <div class="story__head" data-rise>
+          <p class="pill">Who we are</p>
+          <h2 class="h2" id="story-title">Connecting People. Building Better Futures.</h2>
+          <p class="muted">Workonek is built around a simple idea: the right people make businesses stronger, and the right opportunities help individuals grow.</p>
+          <p class="muted">We bring employers and job seekers together through a more accessible and organized recruitment experience. By understanding the needs of both sides, we help create meaningful connections that support long-term success.</p>
+        </div>
+        <div class="story__photos">
+          <img class="story__p1" src="./assets/img/about-1.webp" alt="An employer and a job seeker shaking hands across a desk after an interview" width="960" height="640" loading="lazy" data-parallax="-30">
+          <img class="story__p2" src="./assets/img/about-2.webp" alt="Three colleagues talking and laughing around a laptop at a round table" width="1200" height="800" loading="lazy" data-parallax="30">
+        </div>
+        <div class="story__vm">
+          <div data-rise><h3>Our Mission</h3><p>To connect talented professionals with forward-thinking organizations through accessible opportunities, thoughtful recruitment, and lasting professional partnerships.</p></div>
+          <div data-rise><h3>Our Vision</h3><p>To become a trusted recruitment partner, making meaningful employment opportunities and quality talent connections more accessible to businesses and job seekers.</p></div>
+          <a class="btn btn--accent" href="#why" data-rise>More About Us<span class="btn__ic" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 Career categories -->
+    <section class="cats" id="careers" aria-labelledby="cats-title">
+      <div class="wrap">
+        <div class="head head--split" data-rise>
+          <div><p class="pill">Explore opportunities</p><h2 class="h2" id="cats-title">One Platform for Every <em>Career Path</em></h2></div>
+          <p class="muted">Discover opportunities across a range of industries. Whether you&rsquo;re starting your career or taking the next step, find roles that align with your experience, interests, and professional goals.</p>
+        </div>
+        <ul class="cats__grid">
+          <li data-rise><a href="#jobs"><span class="ic"><svg><use href="#i-hardhat"/></svg></span>Construction &amp; Engineering<svg class="go" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+          <li data-rise><a href="#jobs"><span class="ic"><svg><use href="#i-heart-pulse"/></svg></span>Healthcare &amp; Medical<svg class="go" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+          <li data-rise><a href="#jobs"><span class="ic"><svg><use href="#i-bell"/></svg></span>Hospitality &amp; Tourism<svg class="go" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+          <li data-rise><a href="#jobs"><span class="ic"><svg><use href="#i-factory"/></svg></span>Manufacturing &amp; Logistics<svg class="go" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+          <li data-rise><a href="#jobs"><span class="ic"><svg><use href="#i-monitor"/></svg></span>IT &amp; BPO Services<svg class="go" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+          <li data-rise><a href="#jobs"><span class="ic"><svg><use href="#i-bag"/></svg></span>Retail &amp; Customer Service<svg class="go" aria-hidden="true"><use href="#i-arrow-ur"/></svg></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 08 Why Workonek -->
+    <section class="why" id="why" aria-labelledby="why-title">
+      <div class="wrap why__grid">
+        <div class="why__copy">
+          <p class="pill" data-rise>Why choose Workonek?</p>
+          <h2 class="h2" id="why-title" data-rise>Better Matches. <em>More Confident Hiring.</em></h2>
+          <p class="muted" data-rise>We make recruitment easier for employers and job seekers through a straightforward process built around quality, transparency, and support.</p>
+          <ul class="why__list">
+            <li data-rise><span class="ic"><svg><use href="#i-shield"/></svg></span><div><h3>Verified Opportunities</h3><p>Explore job listings reviewed for relevance and completeness, helping you make more informed career decisions.</p></div></li>
+            <li data-rise><span class="ic"><svg><use href="#i-compass"/></svg></span><div><h3>Expert Guidance</h3><p>Get practical recruitment support and guidance throughout the hiring process.</p></div></li>
+            <li data-rise><span class="ic"><svg><use href="#i-zap"/></svg></span><div><h3>Faster Connections</h3><p>Spend less time searching and more time connecting with relevant opportunities.</p></div></li>
+            <li data-rise><span class="ic"><svg><use href="#i-lock"/></svg></span><div><h3>Privacy First</h3><p>Your personal information matters. We prioritize responsible data handling and secure interactions throughout the recruitment experience.</p></div></li>
+          </ul>
+          <a class="btn btn--accent" href="#industries" data-rise>Discover What Sets Us Apart<span class="btn__ic" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a>
+        </div>
+        <figure class="why__photo" data-rise><img src="./assets/img/why.webp" alt="A recruiter and a candidate talking at a wooden table in a bright office" width="1000" height="667" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <!-- 09 Industries -->
+    <section class="inds" id="industries" aria-labelledby="inds-title">
+      <div class="wrap wrap--wide">
+        <div class="head head--center" data-rise>
+          <p class="pill">Industry expertise</p>
+          <h2 class="h2" id="inds-title">Connecting Talent <em>Across Industries</em></h2>
+          <p class="muted">Every industry has unique workforce demands. Workonek helps businesses identify professionals with the right skills and experience to meet their operational needs and support continued growth.</p>
+        </div>
+        <ul class="inds__grid">
+          <li class="ind" data-rise><figure><img src="./assets/img/ind-manufacturing.webp" alt="An engineer in a hard hat and a colleague reviewing a tablet on a factory floor" width="640" height="520" loading="lazy"></figure><h3>Manufacturing &amp; Engineering</h3><p>Connecting businesses with skilled professionals across production, engineering, operations, and technical roles.</p></li>
+          <li class="ind" data-rise><figure><img src="./assets/img/ind-healthcare.webp" alt="A scientist in a lab coat and safety glasses holding up a sample tube" width="640" height="520" loading="lazy"></figure><h3>Healthcare &amp; Life Sciences</h3><p>Supporting healthcare organizations in finding qualified professionals who contribute to quality care and essential services.</p></li>
+          <li class="ind" data-rise><figure><img src="./assets/img/ind-tech.webp" alt="A software developer working at a standing desk with two monitors" width="640" height="520" loading="lazy"></figure><h3>Technology &amp; SaaS</h3><p>Helping growing technology companies find talent across software development, design, data, and digital operations.</p></li>
+          <li class="ind" data-rise><figure><img src="./assets/img/ind-permanent.webp" alt="A hiring manager handing a visitor lanyard to a new hire at an office entrance" width="640" height="520" loading="lazy"></figure><h3>Permanent Recruitment</h3><p>Building lasting employer-employee connections through targeted candidate sourcing and structured recruitment.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10 Blog -->
+    <section class="blog" id="blog" aria-labelledby="blog-title">
+      <div class="wrap wrap--wide">
+        <div class="head head--center" data-rise>
+          <p class="pill">Resources &amp; insights</p>
+          <h2 class="h2" id="blog-title">Stay Ahead of the Curve <em>with Expert Insights</em></h2>
+          <p class="muted">Explore practical recruitment advice, industry perspectives, and career resources designed to help employers make better hiring decisions and professionals navigate their next career move.</p>
+        </div>
+        <ul class="blog__grid">
+          <li data-rise><a class="post" href="#blog" data-toast="Sample article: this is a design demo."><figure><img src="./assets/img/blog-1.webp" alt="A recruiter greeting a candidate in a modern waiting area" width="640" height="400" loading="lazy"></figure><h3>5 Strategies to Improve Candidate Experience and Boost Offer Acceptance</h3><p>Discover practical ways to create a more engaging recruitment process, strengthen candidate relationships, and improve hiring outcomes.</p><span class="more">Read article<svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+          <li data-rise><a class="post" href="#blog" data-toast="Sample article: this is a design demo."><figure><img src="./assets/img/blog-2.webp" alt="A woman on a video call with colleagues from her home office" width="640" height="400" loading="lazy"></figure><h3>The Rise of Hybrid Work: Best Practices for Managing Distributed Teams</h3><p>Explore how businesses can adapt to flexible work arrangements while maintaining productivity, communication, and team engagement.</p><span class="more">Read article<svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+          <li data-rise><a class="post" href="#blog" data-toast="Sample article: this is a design demo."><figure><img src="./assets/img/blog-3.webp" alt="A diverse team gathered around a meeting table" width="640" height="400" loading="lazy"></figure><h3>Diversity &amp; Inclusion: Moving Beyond Tokenism to Meaningful Action</h3><p>Learn how organizations can build more inclusive workplaces through thoughtful hiring practices and meaningful organizational change.</p><span class="more">Read article<svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+          <li data-rise><a class="post" href="#blog" data-toast="Sample article: this is a design demo."><figure><img src="./assets/img/blog-4.webp" alt="A job seeker reviewing a printed CV at a kitchen table" width="640" height="400" loading="lazy"></figure><h3>How to Tailor Your CV for Applicant Screening Systems</h3><p>Learn how to structure your CV, highlight relevant qualifications, and improve its visibility during the initial screening process.</p><span class="more">Read article<svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 11 Contact -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__bg" aria-hidden="true"><img src="./assets/img/map.webp" alt="" width="1920" height="900" loading="lazy"></div>
+      <div class="wrap">
+        <div class="head head--center head--dark" data-rise>
+          <p class="pill pill--dark">Let&rsquo;s connect</p>
+          <h2 class="h2" id="contact-title">Let&rsquo;s Talk Hiring <em>and Career Growth</em></h2>
+          <p class="muted">Whether you&rsquo;re looking for qualified talent or exploring your next career opportunity, we&rsquo;re here to help you take the next step.</p>
+        </div>
+        <div class="contact__card" data-rise>
+          <form class="form" data-form novalidate>
+            <h3>Send Us Your Inquiry</h3>
+            <div class="form__grid">
+              <label class="field"><span>Full Name</span><input name="name" type="text" autocomplete="name" required></label>
+              <label class="field"><span>Email Address</span><input name="email" type="email" autocomplete="email" required></label>
+              <label class="field"><span>Phone Number</span><input name="phone" type="tel" autocomplete="tel"></label>
+              <label class="field"><span>Company Name</span><input name="company" type="text" autocomplete="organization"></label>
+              <div class="field field--count">
+                <span id="hc-label">Required Headcount</span>
+                <div class="stepper" role="group" aria-labelledby="hc-label">
+                  <button type="button" aria-label="One fewer" data-step="-1"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+                  <input name="headcount" type="number" min="1" value="1" inputmode="numeric" aria-labelledby="hc-label">
+                  <button type="button" aria-label="One more" data-step="1"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+                </div>
+              </div>
+              <label class="field field--wide"><span>How Can We Help You?</span><textarea name="message" rows="4" required></textarea></label>
+            </div>
+            <button class="btn btn--accent btn--block" type="submit">Submit Inquiry<span class="btn__ic" aria-hidden="true"><svg><use href="#i-send"/></svg></span></button>
+            <p class="form__status" data-form-status role="status"></p>
+          </form>
+          <aside class="details">
+            <h3>Contact Details</h3>
+            <ul>
+              <li><span class="ic ic--dark"><svg><use href="#i-pin"/></svg></span><div><h4>Our Location</h4><p>Prk. Dreamland, Brgy. Gredu, Panabo City, Davao Del Norte, Philippines, 8105</p></div></li>
+              <li><span class="ic ic--dark"><svg><use href="#i-phone"/></svg></span><div><h4>Phone Number</h4><p><a href="tel:+639994928190">(+63) 999 492 8190</a></p></div></li>
+              <li><span class="ic ic--dark"><svg><use href="#i-mail"/></svg></span><div><h4>Email Address</h4><p><a href="mailto:jysn.alegarbes@gmail.com">jysn.alegarbes@gmail.com</a></p></div></li>
+            </ul>
+            <p class="details__social-label">Connect with us</p>
+            <ul class="social">
+              <li><a href="#contact" aria-label="Facebook" data-toast="Demo link: not a live profile."><svg aria-hidden="true"><use href="#i-fb"/></svg></a></li>
+              <li><a href="#contact" aria-label="LinkedIn" data-toast="Demo link: not a live profile."><svg aria-hidden="true"><use href="#i-in"/></svg></a></li>
+              <li><a href="#contact" aria-label="Instagram" data-toast="Demo link: not a live profile."><svg aria-hidden="true"><use href="#i-ig"/></svg></a></li>
+              <li><a href="#contact" aria-label="X" data-toast="Demo link: not a live profile."><svg aria-hidden="true"><use href="#i-x"/></svg></a></li>
+              <li><a href="#contact" aria-label="YouTube" data-toast="Demo link: not a live profile."><svg aria-hidden="true"><use href="#i-yt"/></svg></a></li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 Latest opportunities -->
+    <section class="jobs" id="jobs" aria-labelledby="jobs-title">
+      <div class="wrap">
+        <div class="head head--split" data-rise>
+          <div><p class="pill">Your next opportunity starts here</p><h2 class="h2" id="jobs-title">Explore Our <em>Latest Job Openings</em></h2></div>
+          <p class="muted">Discover opportunities from employers across different industries. Find a position that matches your experience, develop your skills, and take the next step in your career.</p>
+        </div>
+        <ul class="jobs__grid">
+          <li class="job" data-rise><span class="ic"><svg><use href="#i-phone-dev"/></svg></span><h3>Senior Android Developer</h3><p>Develop and maintain high-performance mobile applications while collaborating with a product-focused engineering team.</p><a class="more" href="#contact">Apply<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li class="job" data-rise><span class="ic"><svg><use href="#i-pen"/></svg></span><h3>Product Designer</h3><p>Create intuitive digital experiences and design solutions that support user needs and business objectives.</p><a class="more" href="#contact">Apply<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li class="job" data-rise><span class="ic"><svg><use href="#i-server"/></svg></span><h3>Backend Engineer</h3><p>Build and maintain scalable backend systems, ensuring reliable performance and seamless application experiences.</p><a class="more" href="#contact">Apply<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li class="job" data-rise><span class="ic"><svg><use href="#i-users"/></svg></span><h3>UI/UX Researcher</h3><p>Conduct user research and translate insights into meaningful improvements across digital products.</p><a class="more" href="#contact">Apply<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        </ul>
+        <p class="jobs__more" data-rise><a class="btn btn--accent" href="#contact">Explore More Opportunities<span class="btn__ic" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 13 Newsletter + 14 Footer -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__news">
+        <h2 class="h2">Stay Informed, <em>At Your Own Pace</em></h2>
+        <div>
+          <p>Get the latest job opportunities, career advice, and recruitment insights delivered straight to your inbox.</p>
+          <form class="news" data-news novalidate>
+            <label class="sr" for="news-email">Email address</label>
+            <input id="news-email" type="email" placeholder="Enter your email address" autocomplete="email">
+            <button class="btn btn--accent" type="submit">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer__grid">
+        <div class="footer__about">
+          <h3>About Workonek</h3>
+          <p>Workonek connects businesses with qualified professionals and helps job seekers discover meaningful career opportunities through a streamlined, people-focused recruitment experience.</p>
+          <a class="logo logo--foot" href="#top" aria-label="Workonek, back to top"><svg class="logo__svg" viewBox="0 0 130 157" aria-hidden="true"><g class="logo__mark"><path class="lp" d="M32.9438 25.8931L48.4224 41.371C52.9863 45.9359 58.9959 48.2187 65 48.2187C71.0032 48.2187 77.0127 45.9359 81.5785 41.371L97.0562 25.8931L87.6576 16.4953L72.1798 31.9723C70.2117 33.9404 67.6068 34.9258 65 34.9249C62.3923 34.9258 59.7883 33.9413 57.8202 31.9723L42.3424 16.4944L32.9438 25.8931Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--navy)"/><path class="lp" d="M102.801 33.2798L87.3236 48.7577C82.7588 53.3225 80.4759 59.3312 80.4759 65.3353C80.4759 71.3385 82.7588 77.3491 87.3236 81.9139L102.801 97.3918L112.2 87.9931L96.7223 72.5152C94.7541 70.5471 93.7687 67.943 93.7696 65.3353C93.7687 62.7276 94.7532 60.1245 96.7213 58.1555L112.2 42.6767L102.801 33.2798Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M97.0562 106.772L81.5776 91.2934C77.0136 86.7286 71.0041 84.4457 65 84.4457C58.9968 84.4466 52.9873 86.7286 48.4215 91.2934L32.9438 106.771L42.3424 116.17L57.8202 100.692C59.7883 98.724 62.3923 97.7395 65 97.7395C67.6077 97.7395 70.2108 98.724 72.1798 100.692L87.6576 116.17L97.0562 106.772Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--blue)"/><path class="lp" d="M25.3229 97.3918L40.8007 81.9139C45.3664 77.3491 47.6484 71.3404 47.6484 65.3363C47.6484 59.3321 45.3655 53.3225 40.8007 48.7577L25.3229 33.2798L15.9252 42.6776L31.4029 58.1555C33.3711 60.1236 34.3565 62.7285 34.3556 65.3363C34.3565 67.944 33.372 70.5471 31.4039 72.5161L15.9243 87.994L25.3229 97.3918Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M11.1197 76.1203C17.261 76.1203 22.2394 71.1418 22.2394 65.0005C22.2394 58.8591 17.261 53.8807 11.1197 53.8807C4.97839 53.8797 0 58.8582 0 64.9995C0 71.1418 4.97839 76.1203 11.1197 76.1203Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M53.8803 11.1198C53.8803 17.2612 58.8587 22.2396 65 22.2396C71.1413 22.2396 76.1197 17.2612 76.1197 11.1198C76.1197 4.97843 71.1413 0 65 0C58.8587 0 53.8803 4.97843 53.8803 11.1198Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--navy)"/><path class="lp" d="M118.88 53.8797C112.739 53.8797 107.761 58.8582 107.761 64.9995C107.761 71.1409 112.739 76.1193 118.88 76.1193C125.022 76.1193 130 71.1409 130 64.9995C130 58.8582 125.022 53.8797 118.88 53.8797Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--yellow)"/><path class="lp" d="M76.1197 118.88C76.1197 112.739 71.1413 107.76 65 107.76C58.8587 107.76 53.8803 112.739 53.8803 118.88C53.8803 125.022 58.8587 130 65 130C71.1413 130 76.1197 125.022 76.1197 118.88Z" fill-rule="evenodd" clip-rule="evenodd" style="fill:var(--blue)"/></g><g class="logo__word"><path d="M18.3903 151.945C18.3903 152.625 18.2607 153.267 18.0014 153.871C17.7498 154.467 17.399 154.99 16.9492 155.441C16.5069 155.884 15.9846 156.236 15.3822 156.496C14.7874 156.748 14.1507 156.874 13.4721 156.874C12.8621 156.874 12.2749 156.767 11.7107 156.553C11.154 156.339 10.6508 156.026 10.2009 155.613C9.75099 156.026 9.24392 156.339 8.67965 156.553C8.11539 156.767 7.52825 156.874 6.91824 156.874C6.2396 156.874 5.59908 156.748 4.99669 156.496C4.40193 156.236 3.87961 155.884 3.42972 155.441C2.98746 154.99 2.6367 154.467 2.37745 153.871C2.12582 153.267 2 152.625 2 151.945V140.206H5.28264V151.945C5.28264 152.174 5.32458 152.392 5.40845 152.598C5.49233 152.797 5.60671 152.973 5.75159 153.125C5.90409 153.271 6.07947 153.385 6.27772 153.469C6.47598 153.553 6.68948 153.595 6.91824 153.595C7.14699 153.595 7.3605 153.553 7.55875 153.469C7.75701 153.385 7.92857 153.271 8.07345 153.125C8.22596 152.973 8.34415 152.797 8.42802 152.598C8.5119 152.392 8.55384 152.174 8.55384 151.945V140.206H11.8365V151.945C11.8365 152.174 11.8784 152.392 11.9623 152.598C12.0462 152.797 12.1605 152.973 12.3054 153.125C12.4579 153.271 12.6333 153.385 12.8316 153.469C13.0298 153.553 13.2433 153.595 13.4721 153.595C13.7008 153.595 13.9143 153.553 14.1126 153.469C14.3108 153.385 14.4824 153.271 14.6273 153.125C14.7798 152.973 14.898 152.797 14.9819 152.598C15.0734 152.392 15.1191 152.174 15.1191 151.945V140.206H18.3903V151.945Z" style="fill:var(--navy)"/><path d="M37.3999 148.494C37.3999 149.274 37.2969 150.027 37.0911 150.753C36.8928 151.471 36.6107 152.147 36.2447 152.782C35.8787 153.408 35.4364 153.981 34.9179 154.501C34.3994 155.021 33.8275 155.468 33.2022 155.842C32.577 156.209 31.9021 156.492 31.1777 156.69C30.4533 156.897 29.7023 157 28.9245 157C28.1467 157 27.3956 156.897 26.6713 156.69C25.9545 156.492 25.2797 156.209 24.6468 155.842C24.0215 155.468 23.4496 155.021 22.9311 154.501C22.4126 153.981 21.9665 153.408 21.5929 152.782C21.2269 152.147 20.9409 151.471 20.7351 150.753C20.5368 150.027 20.4377 149.274 20.4377 148.494C20.4377 147.715 20.5368 146.962 20.7351 146.236C20.9409 145.51 21.2269 144.834 21.5929 144.207C21.9665 143.58 22.4126 143.007 22.9311 142.488C23.4496 141.968 24.0215 141.525 24.6468 141.158C25.2797 140.791 25.9545 140.508 26.6713 140.31C27.3956 140.103 28.1467 140 28.9245 140C29.7023 140 30.4533 140.103 31.1777 140.31C31.9021 140.508 32.577 140.791 33.2022 141.158C33.8275 141.525 34.3994 141.968 34.9179 142.488C35.4364 143.007 35.8787 143.58 36.2447 144.207C36.6107 144.834 36.8928 145.51 37.0911 146.236C37.2969 146.962 37.3999 147.715 37.3999 148.494ZM34.1401 148.494C34.1401 147.776 34.0029 147.1 33.7284 146.465C33.4538 145.823 33.0802 145.269 32.6075 144.803C32.1423 144.329 31.5895 143.955 30.949 143.68C30.3161 143.405 29.6413 143.267 28.9245 143.267C28.2001 143.267 27.5215 143.405 26.8886 143.68C26.2557 143.955 25.7029 144.329 25.2301 144.803C24.7573 145.269 24.3837 145.823 24.1092 146.465C23.8347 147.1 23.6974 147.776 23.6974 148.494C23.6974 149.213 23.8347 149.889 24.1092 150.523C24.3837 151.15 24.7573 151.7 25.2301 152.174C25.7029 152.648 26.2557 153.022 26.8886 153.297C27.5215 153.572 28.2001 153.71 28.9245 153.71C29.6413 153.71 30.3161 153.572 30.949 153.297C31.5895 153.022 32.1423 152.648 32.6075 152.174C33.0802 151.7 33.4538 151.15 33.7284 150.523C34.0029 149.889 34.1401 149.213 34.1401 148.494Z" style="fill:var(--navy)"/><path d="M42.8442 143.496V150.076H46.1269C46.5768 150.076 47 149.992 47.3965 149.824C47.793 149.648 48.1399 149.411 48.4373 149.113C48.7347 148.815 48.9673 148.468 49.135 148.07C49.3104 147.665 49.3981 147.237 49.3981 146.786C49.3981 146.335 49.3104 145.911 49.135 145.514C48.9673 145.109 48.7347 144.757 48.4373 144.459C48.1399 144.161 47.793 143.928 47.3965 143.76C47 143.584 46.5768 143.496 46.1269 143.496H42.8442ZM42.8442 156.645H39.5616V140.206H46.1269C46.7293 140.206 47.3088 140.287 47.8654 140.447C48.4221 140.6 48.9406 140.822 49.421 141.112C49.909 141.395 50.3512 141.739 50.7477 142.144C51.1519 142.541 51.495 142.984 51.7771 143.473C52.0669 143.962 52.288 144.486 52.4405 145.044C52.6007 145.602 52.6807 146.183 52.6807 146.786C52.6807 147.352 52.6083 147.902 52.4634 148.437C52.3262 148.972 52.1241 149.48 51.8572 149.962C51.5979 150.443 51.2777 150.886 50.8964 151.291C50.5152 151.696 50.0882 152.048 49.6154 152.346L51.434 156.645H47.9455L46.5158 153.332L42.8442 153.355V156.645Z" style="fill:var(--navy)"/><path d="M58.1251 156.645H54.8425V140.206H58.1251V148.425L64.2329 140.206H67.9616L62.7803 147.142L67.9616 156.645H64.2329L60.63 149.996L58.1251 153.355V156.645Z" style="fill:var(--navy)"/><path d="M85.0038 148.494C85.0038 149.274 84.9009 150.027 84.695 150.753C84.4968 151.471 84.2146 152.147 83.8486 152.782C83.4826 153.408 83.0404 153.981 82.5218 154.501C82.0033 155.021 81.4314 155.468 80.8062 155.842C80.1809 156.209 79.5061 156.492 78.7817 156.69C78.0573 156.897 77.3062 157 76.5285 157C75.7507 157 74.9996 156.897 74.2752 156.69C73.5585 156.492 72.8836 156.209 72.2507 155.842C71.6255 155.468 71.0536 155.021 70.5351 154.501C70.0166 153.981 69.5705 153.408 69.1969 152.782C68.8308 152.147 68.5449 151.471 68.339 150.753C68.1408 150.027 68.0416 149.274 68.0416 148.494C68.0416 147.715 68.1408 146.962 68.339 146.236C68.5449 145.51 68.8308 144.834 69.1969 144.207C69.5705 143.58 70.0166 143.007 70.5351 142.488C71.0536 141.968 71.6255 141.525 72.2507 141.158C72.8836 140.791 73.5585 140.508 74.2752 140.31C74.9996 140.103 75.7507 140 76.5285 140C77.3062 140 78.0573 140.103 78.7817 140.31C79.5061 140.508 80.1809 140.791 80.8062 141.158C81.4314 141.525 82.0033 141.968 82.5218 142.488C83.0404 143.007 83.4826 143.58 83.8486 144.207C84.2146 144.834 84.4968 145.51 84.695 146.236C84.9009 146.962 85.0038 147.715 85.0038 148.494ZM81.7441 148.494C81.7441 147.776 81.6068 147.1 81.3323 146.465C81.0578 145.823 80.6842 145.269 80.2114 144.803C79.7463 144.329 79.1935 143.955 78.5529 143.68C77.9201 143.405 77.2452 143.267 76.5285 143.267C75.8041 143.267 75.1254 143.405 74.4925 143.68C73.8596 143.955 73.3068 144.329 72.8341 144.803C72.3613 145.269 71.9877 145.823 71.7132 146.465C71.4387 147.1 71.3014 147.776 71.3014 148.494C71.3014 149.213 71.4387 149.889 71.7132 150.523C71.9877 151.15 72.3613 151.7 72.8341 152.174C73.3068 152.648 73.8596 153.022 74.4925 153.297C75.1254 153.572 75.8041 153.71 76.5285 153.71C77.2452 153.71 77.9201 153.572 78.5529 153.297C79.1935 153.022 79.7463 152.648 80.2114 152.174C80.6842 151.7 81.0578 151.15 81.3323 150.523C81.6068 149.889 81.7441 149.213 81.7441 148.494Z" style="fill:var(--navy)"/><path d="M100.285 156.645H96.7733L90.4482 145.823V156.645H87.1656V140.206H90.677L97.0021 151.039V140.206H100.285V156.645Z" style="fill:var(--navy)"/><path d="M114.582 156.645H103.339V140.206H114.582V143.496H106.621V146.786H112.008V150.076H106.621V153.355H114.582V156.645Z" style="fill:var(--navy)"/><path d="M120.164 156.645H116.881V140.206H120.164V148.425L126.271 140.206H130L124.819 147.142L130 156.645H126.271L122.668 149.996L120.164 153.355V156.645Z" style="fill:var(--navy)"/></g></svg></a>
+        </div>
+        <nav aria-label="Company"><h3>Company</h3><ul><li><a href="#about">About Us</a></li><li><a href="#jobs">Jobs</a></li><li><a href="#contact" data-toast="Pricing is shared on request in this demo.">Pricing</a></li><li><a href="#blog">Blog</a></li><li><a href="#contact">Contact Us</a></li></ul></nav>
+        <nav aria-label="Services"><h3>Services</h3><ul><li><a href="#services">Permanent Recruitment</a></li><li><a href="#services">Temporary Staffing</a></li><li><a href="#services">Executive Search</a></li><li><a href="#services">HR Consulting</a></li><li><a href="#services">Workforce Support</a></li></ul></nav>
+        <nav aria-label="Social"><h3>Social</h3><ul><li><a href="#contact" data-toast="Demo link: not a live profile.">Facebook</a></li><li><a href="#contact" data-toast="Demo link: not a live profile.">LinkedIn</a></li><li><a href="#contact" data-toast="Demo link: not a live profile.">Instagram</a></li><li><a href="#contact" data-toast="Demo link: not a live profile.">X</a></li><li><a href="#contact" data-toast="Demo link: not a live profile.">YouTube</a></li></ul></nav>
+      </div>
+      <div class="footer__contact">
+        <h3>Contact Information</h3>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+639994928190">(+63) 999 492 8190</a></li>
+          <li><svg aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:jysn.alegarbes@gmail.com">jysn.alegarbes@gmail.com</a></li>
+          <li><svg aria-hidden="true"><use href="#i-pin"/></svg>Prk. Dreamland, Brgy. Gredu, Panabo City, Davao Del Norte, Philippines, 8105</li>
+        </ul>
+      </div>
+      <p class="footer__legal">&copy; 2026 Workonek. All rights reserved. A portfolio demo designed and built by <i>Jayson Alegarbes</i>.</p>
+    </div>
+  </footer>
+
+  <noscript><style>html.js body{opacity:1}</style></noscript>
+  <script src="./vendor/gsap.min.js" defer></script>
+  <script src="./vendor/ScrollTrigger.min.js" defer></script>
+  <script src="./vendor/SplitText.min.js" defer></script>
+  <script src="./vendor/lenis.min.js" defer></script>
+  <script src="./js/main.js" defer></script>
+</body>
+</html>

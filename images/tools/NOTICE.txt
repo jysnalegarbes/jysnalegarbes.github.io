@@ -1,0 +1,12 @@
+Tool icons for the About page cursor trail (src/scripts/tool-trail.ts).
+
+claude, github, openai .svg (HTML, CSS, JavaScript and GSAP were removed 2026-12-17):
+  Simple Icons 16.38.0 (openai: 16.41.0, added 2026-12-19) (https://simpleicons.org), CC0-1.0. Brand marks remain
+  their owners' trademarks; shown only to name tools used in the workflow.
+
+figma, canva, photoshop, vscode, capcut .svg: the tools' own logos, supplied by
+  Jayson (2026-12-31). Brand marks remain their owners' trademarks; shown only to
+  name tools used in the workflow.
+
+The Illustrator tile is drawn in CSS (letters on Adobe's tile colours), not
+Adobe artwork.

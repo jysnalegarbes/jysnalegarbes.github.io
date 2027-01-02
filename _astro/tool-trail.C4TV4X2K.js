@@ -1,0 +1,1 @@
+var e=71,t=80,n=.55,r=27,i=.45,a=.44999999999999996,o=198,s=22,c={size:71,spacing:80,life:n,rotate:27,pop:i,fade:a,drift:198,max:22};export{i as a,t as c,s as i,c as l,a as n,r as o,n as r,e as s,o as t};

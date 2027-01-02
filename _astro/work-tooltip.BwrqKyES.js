@@ -1,0 +1,1 @@
+var e={follow:.12,offsetX:18,offsetY:18,size:1.2500000000000002};export{e as t};

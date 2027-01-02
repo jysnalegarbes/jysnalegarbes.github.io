@@ -1,0 +1,70 @@
+{
+  "_note": "Sources relative to Desktop/PORTFOLIO. Never add Alubend/Metalix, Inductaflex, FurFace, Alchemist or Lilly's. Order = order on screen.",
+  "social": [
+    { "key": "s1", "src": "Graphics/2025/SOCMED/KAMUSTAHAN/1.png", "kind": "card", "halftone": true },
+    { "key": "s2", "src": "Graphics/2025/SOCMED/GUILDS DAY/ATHLETICS SPORTS GUILD  .png", "kind": "card" },
+    { "key": "s3", "src": "Graphics/2025/SOCMED/BLAST OF LOVE/ICON.png", "kind": "card" },
+    { "key": "s4", "src": "Graphics/2025/SOCMED/GUILDS DAY/MLBB MVP Poster.png", "kind": "card" },
+    { "key": "s5", "src": "Graphics/2025/SOCMED/AUDITOR.png", "kind": "card" },
+    { "key": "s6", "src": "Graphics/2025/SOCMED/MITINGDEAVANCI/1DAY LEFT 1.png", "kind": "card" },
+    { "key": "s7", "src": "Graphics/2025/SOCMED/ENTREP DAY 2023/ENTREP TALK.png", "kind": "card" }
+  ],
+  "print": [
+    { "key": "p1", "src": "Graphics/2025/POSTERS/PastiLike.png", "kind": "card" },
+    { "key": "p2", "src": "Graphics/2025/POSTERS/AsianPlate.png", "kind": "card" },
+    { "key": "p3", "src": "Graphics/2025/Jersey Mockup Design/Artboard 1 copy 2.png", "kind": "card" },
+    { "key": "p4", "src": "Graphics/2025/POSTERS/FabGrance.jpg", "kind": "card" },
+    { "key": "p5", "src": "Graphics/2025/POSTERS/Zagana.png", "kind": "card" }
+  ],
+  "wall": [
+    { "key": "w01", "src": "Graphics/2025/SOCMED/GUILDS DAY/DANCE GUILD  .png", "kind": "tile" },
+    { "key": "w02", "src": "Graphics/2025/POSTERS/Frozen Meatz Marinate.jpg", "kind": "tile" },
+    { "key": "w03", "src": "Graphics/2025/SOCMED/TREASURER.png", "kind": "tile" },
+    { "key": "w04", "src": "Graphics/2026/SocMed 2.png", "kind": "tile" },
+    { "key": "w05", "src": "Graphics/2025/SOCMED/KALIBULONG/FOURTH.png", "kind": "tile" },
+    { "key": "w06", "src": "Graphics/2025/SOCMED/GUILDS DAY/E-SPORTS GUILD .png", "kind": "tile" },
+    { "key": "w07", "src": "Graphics/2025/BRANDING 1.png", "kind": "tile" },
+    { "key": "w08", "src": "Graphics/2025/SOCMED/ENTREP DAY 2023/Angel Rocabo - Team B.png", "kind": "tile" },
+    { "key": "w09", "src": "Graphics/2025/SOCMED/KAMUSTAHAN/3.png", "kind": "tile" },
+    { "key": "w10", "src": "Graphics/2025/SOCMED/GRIFFINS TSHIRT 2.png", "kind": "tile" },
+    { "key": "w11", "src": "Graphics/2025/SOCMED/GUILDS DAY/MUSICAL GUILD.png", "kind": "tile" },
+    { "key": "w12", "src": "Graphics/2026/Canvas 2.png", "kind": "tile" },
+    { "key": "w13", "src": "Graphics/2025/Presentation/1.png", "kind": "tile" },
+    { "key": "w14", "src": "Graphics/2025/SOCMED/KALIBULONG/SECOND.png", "kind": "tile" },
+    { "key": "w15", "src": "Graphics/2025/SOCMED/GUILDS2.png", "kind": "tile" },
+    { "key": "w16", "src": "Graphics/2025/POSTER DESIGN 1.png", "kind": "tile" },
+    { "key": "w17", "src": "Graphics/2025/SOCMED/GUILDS DAY/CREATIVE ARTISTS GUILD .png", "kind": "tile" },
+    { "key": "w18", "src": "Graphics/2026/SocMed 1.png", "kind": "tile" },
+    { "key": "w19", "src": "Graphics/2025/SOCMED/MITINGDEAVANCI/MITING DE AVANCE.png", "kind": "tile" },
+    { "key": "w20", "src": "Graphics/2025/SOCMED/KALIBULONG/THIRD.png", "kind": "tile" },
+    { "key": "w21", "src": "Graphics/2025/POSTERS/FabGrance.jpg", "kind": "tile" },
+    { "key": "w22", "src": "Graphics/2026/Banner 1.png", "kind": "tile" },
+    { "key": "w23", "src": "Graphics/2025/POSTERS/PastiLike.png", "kind": "tile" },
+    { "key": "w24", "src": "Graphics/2025/SOCMED/GUILDS DAY/ATHLETICS SPORTS GUILD  .png", "kind": "tile" },
+    { "key": "w25", "src": "Graphics/2025/POSTERS/AsianPlate.png", "kind": "tile" }
+  ],
+  "slides": [
+    { "key": "d1", "src": "Graphics/2025/Presentation/1.png", "kind": "full" },
+    { "key": "d2", "src": "Graphics/2025/Presentation/3.png", "kind": "full" },
+    { "key": "d3", "src": "Graphics/2026/Banner 1.png", "kind": "full" },
+    { "key": "d4", "src": "Graphics/2026/Canvas 2.png", "kind": "full" }
+  ],
+  "apps": [
+    { "key": "a1", "src": "Website Portfolio/1 BABS APP/1-BABS/Showcase/iPhone/12.9/12.9-1.jpg", "kind": "card" },
+    { "key": "a2", "src": "Website Portfolio/1 BABS APP/1-BABS/Showcase/iPhone/12.9/12.9-3.jpg", "kind": "card" },
+    { "key": "a3", "src": "Website Portfolio/21 PHI FITNESS GYM/21-PHI FITNESS GYM/Proposal/App/mockup1.jpg", "kind": "card" }
+  ],
+  "web": [
+    { "key": "g1", "src": "Website Portfolio/5 YASUMI/5-YASUMI/Homepage Proposals/1-Home.jpg", "kind": "page" },
+    { "key": "g2", "src": "Website Portfolio/10 TDT POWERSPORTS (ECOMMERCE)/10 TDT POWERSPORTS (ECOMMERCE)/1 DESIGN/All Pages/1 Homepage.jpg", "kind": "page" },
+    { "key": "g3", "src": "Website Portfolio/12 GARDOSE DRUGSTORE/12 GARDOSE DRUGSTORE/1 DESIGN/DESIGNS/1 Homepage/1 Homepage.jpg", "kind": "page" },
+    { "key": "g4", "src": "Website Portfolio/15 UAP/15-UAP/All Pages/1-Home.jpg", "kind": "page" },
+    { "key": "g5", "src": "Website Portfolio/21 MISA/21-MISA/1-Homepage/1-Home.jpg", "kind": "page" },
+    { "key": "g6", "src": "Website Portfolio/_Homepage Proposals/_Homepage Proposals/13-E-Commerce Website/Coffee Business/2-Home.jpg", "kind": "page" },
+    { "key": "g7", "src": "Website Portfolio/21 PHI FITNESS GYM/21-PHI FITNESS GYM/Proposal/1-Home.jpg", "kind": "page" }
+  ],
+  "_videos": {
+    "demos": ["ferrum", "casa-sole", "westhills", "wykend-devs", "workonek"],
+    "play": ["ring", "wind", "ink-mascot"]
+  }
+}

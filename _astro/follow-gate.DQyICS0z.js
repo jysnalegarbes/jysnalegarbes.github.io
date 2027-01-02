@@ -1,0 +1,1 @@
+export{t as followGate}from"./follow-gate.DVvbdopH.js";

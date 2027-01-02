@@ -1,0 +1,45 @@
+{
+  "hallway": {
+    "perspective": 1020,
+    "depth": 780,
+    "width": 0.57,
+    "angle": 41,
+    "size": 0.54,
+    "look": 1.5,
+    "wheel": 2.5,
+    "smoothing": 0.28
+  },
+  "ring": {
+    "count": 12,
+    "radius": 0.19,
+    "size": 0.25,
+    "tilt": 12,
+    "perspective": 610,
+    "scatter": 0.67,
+    "fall": 40,
+    "tumble": 0.14999999999999997,
+    "paper": 0.97,
+    "gather": 1140,
+    "spin": 9,
+    "idle": 5,
+    "wobble": 0.7,
+    "wobbleAt": 600,
+    "wobbleSpeed": 0.6,
+    "chroma": 0.19999999999999996,
+    "wheel": 0.2,
+    "smoothing": 0.22999999999999998,
+    "curl": 46,
+    "curlSize": 1
+  },
+  "wind": {
+    "count": 26,
+    "size": 0.24,
+    "perspective": 1100,
+    "spread": 1,
+    "life": 34,
+    "radius": 0.22,
+    "force": 1,
+    "flutter": 1,
+    "wheel": 1
+  }
+}

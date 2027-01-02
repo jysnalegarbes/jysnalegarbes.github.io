@@ -1,0 +1,13 @@
+  /* UV Mat (on trial: ?scene=uv): the cutting mat under blacklight. Cards stay cream; the light is around them.
+     The glowing marks, dust and cursor trail are in scripts/reels-bg.ts */
+  :root[data-rp-look='uv'] .rp { --bg: #04130c; --line: rgba(70, 230, 140, 0.11); --text: #effff5; --soft: #b4e8cb; --key: #39ff6a; --edge: #2fbf74;
+    background-image: radial-gradient(90% 620px at 50% 0, rgba(20, 170, 95, 0.3), transparent), linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: auto, 40px 40px, 40px 40px; }
+  :root[data-rp-look='uv'] .rp h1 { text-shadow: 0 0 6px rgba(150, 255, 200, 0.55), 0 0 28px rgba(30, 210, 120, 0.6); }
+  :root[data-rp-look='uv'] .rp h1 em, :root[data-rp-look='uv'] .rp-came b { color: #39ff6a; text-shadow: 0 0 8px rgba(57, 255, 106, 0.8), 0 0 30px rgba(57, 255, 106, 0.55); }
+  :root[data-rp-look='uv'] .rp-card { box-shadow: 0 0 0 2px #2fbf74, 0 0 14px 2px rgba(47, 191, 116, 0.75), 0 0 44px 4px rgba(30, 160, 95, 0.4), 0 16px 30px rgba(0, 0, 0, 0.5); transition: box-shadow 0.25s; }
+  :root[data-rp-look='uv'] li:nth-child(3n+2) > .rp-card { box-shadow: 0 0 0 2px #39ff6a, 0 0 14px 2px rgba(57, 255, 106, 0.6), 0 0 44px 4px rgba(57, 255, 106, 0.25), 0 16px 30px rgba(0, 0, 0, 0.5); }
+  :root[data-rp-look='uv'] li:nth-child(3n) > .rp-card { box-shadow: 0 0 0 2px #c8ff4d, 0 0 14px 2px rgba(200, 255, 77, 0.55), 0 0 44px 4px rgba(200, 255, 77, 0.22), 0 16px 30px rgba(0, 0, 0, 0.5); }
+  :root[data-rp-look='uv'] .rp .rp-tag { box-shadow: 0 0 10px #39ff6a, 0 0 24px rgba(57, 255, 106, 0.55); }
+  :root[data-rp-look='uv'] .rp .rp-filter .rp-btn { border-color: #2fbf74; background: #0a2a1b; color: #effff5; box-shadow: 0 0 10px rgba(47, 191, 116, 0.45); }
+  :root[data-rp-look='uv'] .rp .rp-filter .rp-btn[aria-pressed='true'] { border-color: #39ff6a; background: #39ff6a; color: #04130c; box-shadow: 0 0 16px rgba(57, 255, 106, 0.8); }
+  :root[data-rp-look='uv'] .rp .rp-sort svg { stroke: #39ff6a; }

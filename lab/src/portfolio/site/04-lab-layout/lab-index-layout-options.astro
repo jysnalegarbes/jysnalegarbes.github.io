@@ -1,0 +1,1156 @@
+---
+/*
+  Effects library (hidden: not in the nav, noindex). Every option round from
+  lab/<project>/<page>/<round>/round.md, grouped by project and page. Rounds
+  with a demo get live previews (the demo page scaled down in an iframe,
+  mounted only while on screen); the rest show their code only.
+  Layout (2026-12-14): sticky sidebar (collections + jump index), sticky
+  filter bar, compact rounds with the source files folded away.
+*/
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const PAGE_ORDER = ['Home', 'Work', 'Case study', 'About', 'In Progress', 'Contact', 'Tools'];
+const pageRank = (p: string) => (PAGE_ORDER.indexOf(p) + 1 || 99);
+
+const rounds = (await getCollection('lab'))
+  .map((entry) => {
+    // lab/portfolio/about/06-portrait-expand/round.md → portfolio/about/06-portrait-expand
+    const dir = (entry.filePath ?? '').replace(/\\/g, '/').replace(/^lab\//, '').replace(/\/round\.md$/, '');
+    return { ...entry.data, dir };
+  })
+  .sort(
+    (a, b) =>
+      a.project.localeCompare(b.project) || pageRank(a.page) - pageRank(b.page) || a.order - b.order,
+  );
+
+// Project → page → rounds
+const groups = new Map<string, Map<string, typeof rounds>>();
+for (const r of rounds) {
+  const pages = groups.get(r.project) ?? new Map();
+  pages.set(r.page, [...(pages.get(r.page) ?? []), r]);
+  groups.set(r.project, pages);
+}
+
+const options = rounds.flatMap((r) => r.options);
+const chosen = options.filter((o) => o.status === 'chosen').length;
+const pages = [...new Set(rounds.map((r) => r.page))];
+const num = (n: number) => String(n).padStart(2, '0');
+const date = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const statusLabel = { chosen: 'Chosen', rejected: 'Not chosen', review: 'On review' } as const;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const pageCount = (p: string) => rounds.filter((r) => r.page === p).length;
+const statusCount = (st: string) => options.filter((o) => o.status === st).length;
+
+// Collections: whole pages in the lab that aren't option rounds
+const collections = [
+  { href: '/lab/uixnmatch/', name: 'UIXnMATCH demos', note: '8 live effect studies from the catalogue', tag: 'New' },
+  { href: '/lab/capture/', name: 'Reel Capture', note: "Record a site's motion to video", tag: 'Tool' },
+  { href: '/lab/one-page/', name: 'One page', note: 'The whole site on one scroll', tag: 'Parked' },
+];
+---
+
+<BaseLayout title="Effects Library — Jayson Alegarbes" description="Motion and interaction options explored while building." noindex>
+  <script is:inline>
+    // Layout option (?layout=1|2|3) set before paint; 1 = sidebar (default)
+    (function () {
+      var l = new URLSearchParams(location.search).get('layout');
+      document.documentElement.setAttribute('data-lab-layout', l === '2' || l === '3' ? l : '1');
+    })();
+  </script>
+  <section class="lab" data-lab>
+    <aside class="lab-side">
+      <p class="lab-side__label">Collections</p>
+      <ul class="lab-coll">
+        {collections.map((c) => (
+          <li>
+            <a class="lab-coll__item" href={c.href}>
+              <span class="lab-coll__name">{c.name}</span>
+              <span class="lab-coll__tag" data-tag={c.tag}>{c.tag}</span>
+              <span class="lab-coll__note">{c.note}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <nav class="lab-index" data-index aria-label="Jump to a page">
+        <p class="lab-side__label">Rounds</p>
+        {[...groups].map(([project, byPage]) => (
+          <div class="lab-index__project">
+            <p class="lab-index__name">{project}</p>
+            <ul>
+              {[...byPage].map(([page, list]) => (
+                <li>
+                  <a href={`#${slug(project)}-${slug(page)}`} data-index-link={`${slug(project)}-${slug(page)}`}>
+                    <span>{page}</span>
+                    <span class="lab-index__count">{num(list.length)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </aside>
+
+    <div class="lab-main">
+      <header class="lab__intro">
+        <h1 class="lab__title"><span class="serif-italic">effects</span> LIBRARY</h1>
+        <p class="lab__lede">
+          Every motion and interaction option explored while building my projects: the ones that shipped, and the ones that
+          didn't.
+        </p>
+        <dl class="lab__stats">
+          <div><dt>{rounds.length}</dt><dd>rounds</dd></div>
+          <div><dt>{options.length}</dt><dd>options</dd></div>
+          <div><dt>{chosen}</dt><dd>chosen</dd></div>
+        </dl>
+      </header>
+
+      <div class="lab__tools" role="toolbar" aria-label="Filter the library">
+        <div class="lab__filter" data-filter="page">
+          <button type="button" aria-pressed="true" data-value="">All <span>{rounds.length}</span></button>
+          {pages.map((p) => (
+            <button type="button" aria-pressed="false" data-value={p}>
+              {p} <span>{pageCount(p)}</span>
+            </button>
+          ))}
+        </div>
+        <div class="lab__row">
+          <div class="lab__filter lab__filter--seg" data-filter="status">
+            <button type="button" aria-pressed="true" data-value="">Any</button>
+            <button type="button" aria-pressed="false" data-value="chosen">Chosen <span>{statusCount('chosen')}</span></button>
+            <button type="button" aria-pressed="false" data-value="review">On review <span>{statusCount('review')}</span></button>
+            <button type="button" aria-pressed="false" data-value="rejected">Not chosen <span>{statusCount('rejected')}</span></button>
+          </div>
+          <label class="lab__search">
+            <span class="visually-hidden">Search</span>
+            <input type="search" placeholder="Search effects…" data-search />
+          </label>
+          <button type="button" class="lab__pause" aria-pressed="false" data-pause>Pause previews</button>
+        </div>
+      </div>
+
+      <p class="lab__empty" data-empty hidden>Nothing matches.</p>
+
+      {
+        [...groups].map(([project, byPage]) => (
+          <section class="lab-project">
+            <h2 class="lab-project__name">{project}</h2>
+            {[...byPage].map(([page, list]) => (
+              <section class="lab-page" data-page={page} id={`${slug(project)}-${slug(page)}`}>
+                <h3 class="lab-page__name">
+                  <span class="serif-italic">{page.toLowerCase()}</span>
+                  <span class="lab-page__count">{num(list.length)}</span>
+                </h3>
+                {list.map((r) => (
+                  <article class="lab-round" data-round data-search-text={`${r.title} ${r.summary}`.toLowerCase()}>
+                    <div class="lab-round__info">
+                      <p class="lab-round__num serif-italic">{num(r.order)}</p>
+                      <div>
+                        <h4 class="lab-round__title">{r.title}</h4>
+                        <p class="lab-round__summary">{r.summary}</p>
+                      </div>
+                      <div class="lab-round__aside">
+                        <p class="lab-round__meta">
+                          {date(r.date)}
+                          {!r.demo && <span class="lab-round__badge">Code only</span>}
+                        </p>
+                        {r.files.length > 0 && (
+                          <details class="lab-round__files">
+                            <summary>
+                              {r.files.length} source file{r.files.length > 1 && 's'}
+                            </summary>
+                            <ul>
+                              {r.files.map((f) => (
+                                <li>
+                                  <span class="lab-round__file">{f}</span>
+                                  <a href={`/lab/src/${r.dir}/${f}`} target="_blank" rel="noopener">
+                                    View
+                                  </a>
+                                  <button type="button" data-copy={`/lab/src/${r.dir}/${f}`}>
+                                    Copy
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </div>
+                    </div>
+
+                    <ul class:list={['lab-round__options', !r.demo && 'lab-round__options--list']}>
+                      {r.options.map((o, i) => (
+                        <li
+                          class="lab-card"
+                          data-status={o.status}
+                          data-search-text={`${o.name} ${o.note} ${o.credit ?? ''}`.toLowerCase()}
+                        >
+                          <p class="lab-card__round">
+                            {page} · {num(r.order)} {r.title}
+                          </p>
+                          {r.demo && (
+                            <div class="lab-card__preview">
+                              <div class="lab-card__frame" data-preview={`/lab/demo/${r.demo}/?pfx=${i + 1}&embed`}></div>
+                              <a
+                                class="lab-card__open"
+                                href={`/lab/demo/${r.demo}/?pfx=${i + 1}`}
+                                target="_blank"
+                                rel="noopener"
+                                aria-label={`Open ${o.name} full screen`}
+                              >
+                                <span>Open ↗</span>
+                              </a>
+                            </div>
+                          )}
+                          <div class="lab-card__head">
+                            <span class="lab-card__num">{num(i + 1)}</span>
+                            <span class="lab-card__name">{o.name}</span>
+                            <span class={`lab-card__status lab-card__status--${o.status}`}>
+                              {o.status === 'chosen' && (
+                                <img class="ink-exempt" src="/images/brand/star.svg" width="12" height="12" alt="" />
+                              )}
+                              {statusLabel[o.status]}
+                            </span>
+                          </div>
+                          <p class="lab-card__note">{o.note}</p>
+                          {o.credit && <p class="lab-card__credit">{o.credit}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </section>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { mountLab } from '../../scripts/lab';
+
+  import layoutSaved from '../../config/lab-layout.json';
+
+  const root = document.querySelector<HTMLElement>('[data-lab]');
+  if (root) mountLab(root);
+
+  // Layout values as CSS custom properties, tuned in ?tweak
+  const layout = structuredClone(layoutSaved);
+  const applyLayout = () => {
+    root?.style.setProperty('--board-cols', String(layout.boardCols));
+    root?.style.setProperty('--row-thumb', `${layout.rowThumb}px`);
+    root?.style.setProperty('--row-info', `${layout.rowInfo}px`);
+  };
+  applyLayout();
+
+  if (new URLSearchParams(location.search).has('tweak')) {
+    const { mountConfigPane } = await import('../../scripts/config-pane');
+    mountConfigPane({
+      title: 'Lab layout',
+      settings: layout,
+      saved: structuredClone(layoutSaved),
+      saveUrl: import.meta.env.DEV ? '/__lab-layout' : null,
+      switches: [
+        {
+          param: 'layout',
+          label: 'layout',
+          options: { '1 Sidebar': '1', '2 Board': '2', '3 Spec rows': '3' },
+          value: document.documentElement.getAttribute('data-lab-layout') ?? '1',
+        },
+      ],
+      build: (pane) => {
+        pane.addBinding(layout, 'boardCols', { label: 'board columns', min: 2, max: 6, step: 1 });
+        pane.addBinding(layout, 'rowThumb', { label: 'row thumb px', min: 160, max: 420, step: 10 });
+        pane.addBinding(layout, 'rowInfo', { label: 'row info px', min: 260, max: 520, step: 10 });
+      },
+      onChange: applyLayout,
+    });
+  }
+</script>
+
+<style>
+  .lab {
+    --line: color-mix(in srgb, var(--black) 14%, transparent);
+    --chip: color-mix(in srgb, var(--black) 7%, transparent);
+    --bar-top: calc(64 * var(--px));
+    padding: calc(120 * var(--px)) var(--gutter) calc(160 * var(--px));
+  }
+
+  /* A solid band under the fixed site header, down to exactly where the
+     filter bar sticks: content never runs under the badge or peeks above the bar */
+  .lab::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: var(--bar-top);
+    background: var(--bg);
+    z-index: 19;
+    pointer-events: none;
+  }
+
+  /* ---------- Sidebar ---------- */
+
+  .lab-side__label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 10px;
+  }
+
+  .lab-coll {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(220px, 1fr);
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .lab-coll__item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--chip);
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .lab-coll__item:hover,
+  .lab-coll__item:focus-visible {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .lab-coll__name {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .lab-coll__tag {
+    align-self: start;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid currentColor;
+    opacity: 0.6;
+  }
+
+  .lab-coll__tag[data-tag='New'] {
+    opacity: 1;
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--black);
+  }
+
+  .lab-coll__note {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+
+  .lab-index {
+    display: none;
+  }
+
+  /* ---------- Intro ---------- */
+
+  .lab__intro {
+    margin-top: calc(48 * var(--px));
+    display: grid;
+    gap: calc(20 * var(--px));
+  }
+
+  .lab__title {
+    font-weight: 700;
+    font-size: calc(44 * var(--px));
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .lab__lede {
+    font-size: var(--fs-sm);
+    max-width: 44ch;
+  }
+
+  .lab__stats {
+    display: flex;
+    gap: calc(28 * var(--px));
+  }
+
+  .lab__stats div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .lab__stats dt {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: calc(30 * var(--px));
+    line-height: 1;
+  }
+
+  .lab__stats dd {
+    font-size: var(--fs-sm);
+    color: var(--gray);
+    font-weight: 700;
+  }
+
+  /* ---------- Toolbar (sticky) ---------- */
+
+  .lab__tools {
+    position: sticky;
+    top: var(--bar-top);
+    z-index: 18;
+    display: grid;
+    gap: 10px;
+    margin-top: calc(40 * var(--px));
+    padding: 12px 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .lab__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+  }
+
+  .lab__filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .lab__filter button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 99px;
+    background: var(--chip);
+    color: var(--black);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .lab__filter button span {
+    font-weight: 400;
+    opacity: 0.6;
+  }
+
+  .lab__filter button:hover {
+    background: color-mix(in srgb, var(--black) 14%, transparent);
+  }
+
+  .lab__filter button[aria-pressed='true'] {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  /* status: one segmented control instead of loose chips */
+  .lab__filter--seg {
+    gap: 0;
+    padding: 3px;
+    border-radius: 99px;
+    background: var(--chip);
+  }
+
+  .lab__filter--seg button {
+    background: none;
+    padding: 5px 12px;
+  }
+
+  .lab__filter--seg button:hover {
+    background: color-mix(in srgb, var(--black) 8%, transparent);
+  }
+
+  .lab__filter--seg button[aria-pressed='true'] {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .lab__search {
+    flex: 1 1 180px;
+  }
+
+  .lab__search input {
+    width: 100%;
+    max-width: 280px;
+    font: inherit;
+    font-weight: 400;
+    color: var(--black);
+    background: var(--chip);
+    border: 0;
+    padding: 8px 14px;
+    border-radius: 99px;
+  }
+
+  .lab__search input::placeholder {
+    color: var(--gray);
+  }
+
+  .lab__search input:focus-visible {
+    outline: 2px solid var(--black);
+    outline-offset: 1px;
+  }
+
+  .lab__pause {
+    margin-left: auto;
+    padding: 7px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    color: var(--gray);
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .lab__pause:hover,
+  .lab__pause[aria-pressed='true'] {
+    color: var(--black);
+    border-color: var(--black);
+  }
+
+  .lab__empty {
+    margin-top: calc(80 * var(--px));
+    font-size: var(--fs-sm);
+    color: var(--gray);
+  }
+
+  /* ---------- Groups ---------- */
+
+  .lab-project {
+    margin-top: calc(56 * var(--px));
+  }
+
+  .lab-project__name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .lab-page {
+    margin-top: calc(28 * var(--px));
+    scroll-margin-top: calc(200 * var(--px));
+  }
+
+  .lab-page__name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    font-size: calc(36 * var(--px));
+    padding-bottom: calc(10 * var(--px));
+  }
+
+  .lab-page__count {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--gray);
+  }
+
+  /* ---------- Round ---------- */
+
+  .lab-round {
+    display: grid;
+    gap: calc(20 * var(--px));
+    padding-block: calc(28 * var(--px));
+    border-top: 1px solid var(--line);
+  }
+
+  .lab-round__info {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 14px;
+    align-items: start;
+  }
+
+  .lab-round__num {
+    font-size: calc(26 * var(--px));
+    line-height: 1;
+  }
+
+  .lab-round__title {
+    font-weight: 700;
+    font-size: calc(18 * var(--px));
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  .lab-round__summary {
+    margin-top: 6px;
+    font-size: var(--fs-sm);
+    max-width: 60ch;
+  }
+
+  .lab-round__aside {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    font-size: 13px;
+  }
+
+  .lab-round__meta {
+    color: var(--gray);
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .lab-round__badge {
+    padding: 1px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .lab-round__files summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--gray);
+    list-style: none;
+  }
+
+  .lab-round__files summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lab-round__files summary::before {
+    content: '+ ';
+  }
+
+  .lab-round__files[open] summary::before {
+    content: '− ';
+  }
+
+  .lab-round__files summary:hover {
+    color: var(--black);
+  }
+
+  .lab-round__files ul {
+    margin-top: 8px;
+    display: grid;
+    gap: 4px;
+    min-width: 260px;
+  }
+
+  .lab-round__files li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+
+  .lab-round__file {
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.95em;
+    margin-right: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .lab-round__files a,
+  .lab-round__files button {
+    font-weight: 700;
+    color: var(--gray);
+    transition: color 0.2s;
+  }
+
+  .lab-round__files a:hover,
+  .lab-round__files button:hover {
+    color: var(--black);
+  }
+
+  .lab-round__options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: calc(28 * var(--px)) calc(16 * var(--px));
+  }
+
+  /* ---------- Option card ---------- */
+
+  .lab-card__preview {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--black) 6%, var(--bg));
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+
+  .lab-card__frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lab-card__frame :global(iframe) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1440px;
+    height: 900px;
+    border: 0;
+    transform: scale(var(--s, 0.3));
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  /* The whole preview is the link; the label pill shows on hover / focus */
+  .lab-card__open {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    justify-content: end;
+    padding: 10px;
+  }
+
+  .lab-card__open span {
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: var(--black);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .lab-card__open:hover span,
+  .lab-card__open:focus-visible span {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lab-card__open:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* Code-only rounds: a compact list, no preview frames */
+  .lab-round__options--list {
+    row-gap: 0;
+  }
+
+  .lab-round__options--list .lab-card {
+    padding-block: 10px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .lab-round__options--list .lab-card__head {
+    margin-top: 0;
+  }
+
+  .lab-card__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  .lab-card__num {
+    color: var(--gray);
+    font-weight: 700;
+  }
+
+  .lab-card__name {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .lab-card__status {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    color: var(--gray);
+    border: 1px solid var(--line);
+  }
+
+  .lab-card__status--chosen {
+    color: var(--black);
+    border-color: var(--black);
+  }
+
+  .lab-card__status--review::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .lab-card__status--review {
+    color: var(--black);
+  }
+
+  .lab-card__note {
+    margin-top: 6px;
+    font-size: 13px;
+    max-width: 52ch;
+  }
+
+  .lab-card__credit {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--gray);
+    font-style: italic;
+  }
+
+  .lab-card[data-status='rejected'] .lab-card__name {
+    color: color-mix(in srgb, var(--black) 70%, var(--bg));
+  }
+
+  .lab-card__round {
+    display: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ---------- Desktop ---------- */
+
+  @media (min-width: 1024px) {
+    /* sidebar | main; main ends where In Progress's grid does (x 1661), clear of the nav */
+    .lab {
+      display: grid;
+      grid-template-columns: calc(330 * var(--px)) minmax(0, 1fr);
+      column-gap: calc(70 * var(--px));
+      padding-top: calc(150 * var(--px));
+      padding-right: calc(259 * var(--px));
+    }
+
+    .lab {
+      --bar-top: calc(96 * var(--px));
+    }
+
+    .lab-side {
+      position: sticky;
+      top: calc(150 * var(--px));
+      align-self: start;
+      max-height: calc(100vh - 170 * var(--px));
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-left: 10px;
+      margin-left: -10px;
+      display: grid;
+      gap: calc(36 * var(--px));
+      padding-right: 6px;
+      scrollbar-width: thin;
+    }
+
+    .lab-coll {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      overflow: visible;
+    }
+
+    .lab-index {
+      display: block;
+      font-size: 14px;
+    }
+
+    .lab-index__project + .lab-index__project {
+      margin-top: 18px;
+    }
+
+    .lab-index__name {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .lab-index a {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 10px;
+      margin-inline: -10px;
+      border-radius: 8px;
+      color: var(--gray);
+      font-weight: 700;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .lab-index a:hover {
+      color: var(--black);
+    }
+
+    .lab-index a[aria-current] {
+      color: var(--black);
+      background: var(--chip);
+    }
+
+    .lab-index a[data-dim] {
+      opacity: 0.35;
+    }
+
+    .lab-index__count {
+      font-weight: 400;
+    }
+
+    .lab__intro {
+      margin-top: 0;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      column-gap: calc(60 * var(--px));
+    }
+
+    .lab__title {
+      grid-column: 1 / -1;
+      font-size: calc(110 * var(--px));
+    }
+
+    .lab__stats dt {
+      font-size: calc(48 * var(--px));
+    }
+
+    .lab-page__name {
+      font-size: calc(56 * var(--px));
+    }
+
+    .lab-round__num {
+      font-size: calc(36 * var(--px));
+    }
+
+    .lab-round__title {
+      font-size: calc(24 * var(--px));
+    }
+
+    .lab-round__options {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lab-round__options--list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: calc(40 * var(--px));
+    }
+  }
+
+  /* =====================================================================
+     Layout 2: Board. Main area becomes a dark board; every option is a
+     card in one flat grid per page (rounds dissolve into the grid).
+     ===================================================================== */
+  @media (min-width: 1024px) {
+    :global(html[data-lab-layout='2']) .lab-main {
+      --line: color-mix(in srgb, var(--white) 14%, transparent);
+      --chip: color-mix(in srgb, var(--white) 9%, transparent);
+      background: var(--black);
+      color: var(--white);
+      border-radius: 28px;
+      padding: calc(56 * var(--px)) calc(44 * var(--px)) calc(80 * var(--px));
+    }
+
+    :global(html[data-lab-layout='2']) .lab__tools {
+      background: var(--black);
+    }
+
+    :global(html[data-lab-layout='2']) .lab__filter button {
+      color: var(--white);
+    }
+
+    :global(html[data-lab-layout='2']) .lab__filter button[aria-pressed='true'] {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    :global(html[data-lab-layout='2']) .lab__search input {
+      color: var(--white);
+    }
+
+    :global(html[data-lab-layout='2']) .lab__pause,
+    :global(html[data-lab-layout='2']) .lab__stats dd,
+    :global(html[data-lab-layout='2']) .lab-project__name,
+    :global(html[data-lab-layout='2']) .lab-page__count,
+    :global(html[data-lab-layout='2']) .lab-card__num,
+    :global(html[data-lab-layout='2']) .lab-card__credit {
+      color: var(--gray-on-dark);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-page {
+      display: grid;
+      grid-template-columns: repeat(var(--board-cols, 4), minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-page__name {
+      grid-column: 1 / -1;
+      margin-top: calc(24 * var(--px));
+    }
+
+    :global(html[data-lab-layout='2']) .lab-round,
+    :global(html[data-lab-layout='2']) .lab-round__options {
+      display: contents;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-round__info {
+      display: none;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card {
+      padding: 10px 10px 14px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--white) 6%, var(--black));
+      border: 1px solid var(--line);
+      transition: border-color 0.2s, transform 0.25s;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card:hover {
+      border-color: color-mix(in srgb, var(--white) 35%, transparent);
+      transform: translateY(-2px);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-round__options--list .lab-card {
+      padding-block: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__round {
+      display: block;
+      margin: 2px 2px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gray-on-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__preview {
+      border-radius: 10px;
+      outline-color: var(--line);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__head,
+    :global(html[data-lab-layout='2']) .lab-card__note,
+    :global(html[data-lab-layout='2']) .lab-card__credit {
+      padding-inline: 2px;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__note {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__status {
+      color: var(--gray-on-dark);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__status--chosen,
+    :global(html[data-lab-layout='2']) .lab-card__status--review {
+      color: var(--white);
+      border-color: var(--white);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card__status--chosen img {
+      filter: invert(1);
+    }
+
+    :global(html[data-lab-layout='2']) .lab-card[data-status='rejected'] .lab-card__name {
+      color: color-mix(in srgb, var(--white) 70%, var(--black));
+    }
+
+    /* =====================================================================
+       Layout 3: Spec rows. No sidebar: collections become a row under the
+       title; each round is one ruled row, its options a horizontal strip.
+       ===================================================================== */
+    :global(html[data-lab-layout='3']) .lab {
+      display: flex;
+      flex-direction: column;
+      padding-left: calc(259 * var(--px));
+    }
+
+    :global(html[data-lab-layout='3']) .lab-main {
+      display: contents;
+    }
+
+    :global(html[data-lab-layout='3']) .lab__intro {
+      order: 1;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-side {
+      order: 2;
+      position: static;
+      max-height: none;
+      overflow: visible;
+      margin: calc(36 * var(--px)) 0 0;
+      padding: 0;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-coll {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+
+    :global(html[data-lab-layout='3']) .lab-index {
+      display: none;
+    }
+
+    :global(html[data-lab-layout='3']) .lab__tools,
+    :global(html[data-lab-layout='3']) .lab__empty,
+    :global(html[data-lab-layout='3']) .lab-project {
+      order: 3;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-round {
+      grid-template-columns: var(--row-info, 380px) minmax(0, 1fr);
+      gap: calc(32 * var(--px));
+      padding-block: 22px;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-round__info {
+      align-content: start;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-round__options,
+    :global(html[data-lab-layout='3']) .lab-round__options--list {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-card {
+      flex: 0 0 var(--row-thumb, 260px);
+      scroll-snap-align: start;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-round__options--list .lab-card {
+      border-top: 0;
+      border-left: 2px solid var(--line);
+      padding: 0 0 0 12px;
+    }
+
+    :global(html[data-lab-layout='3']) .lab-card__note {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+</style>

@@ -1,0 +1,1 @@
+import{t as e}from"./lottie_light.DCFdfFqK.js";export default e();

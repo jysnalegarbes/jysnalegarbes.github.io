@@ -1,0 +1,1 @@
+var e=1,t=1,n=1,r=1,i={size:1,speed:1,follow:1,gloss:1};export{t as a,e as i,n,r,i as t};
